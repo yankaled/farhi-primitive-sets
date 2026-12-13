@@ -1,0 +1,372 @@
+Preparing verification workspace
+Lean (version 4.29.0, x86_64-unknown-linux-gnu, commit 98dc76e3c0a9b856c9b98726b713fb04fab16740, Release)
+Lean (version 4.29.0, x86_64-unknown-linux-gnu, commit 98dc76e3c0a9b856c9b98726b713fb04fab16740, Release)
+mathlib 8a178386ffc0f5fef0b77738bb5449d50efeea95
+Fresh serial build of 84 files. Lean threads: 2.
+[01/84] PASS Farhi.Basic (3.7s)
+[02/84] PASS Farhi.Prime (5.0s)
+[03/84] PASS Farhi.Rational (14.0s)
+[04/84] PASS Farhi.EnvelopeDefs (3.5s)
+[05/84] PASS Farhi.Laplace (4.9s)
+[06/84] PASS Farhi.CrossSeries (4.7s)
+[07/84] PASS Farhi.CrossJ (5.7s)
+[08/84] PASS Farhi.Edge (3.3s)
+[09/84] PASS Farhi.Kernel (5.9s)
+[10/84] PASS Farhi.FlowCalculus (5.1s)
+[11/84] PASS Farhi.OddEuler (4.7s)
+[12/84] PASS Farhi.LogBounds (4.2s)
+[13/84] PASS Farhi.CrossLog (5.8s)
+[14/84] PASS Farhi.CrossRemainder (5.3s)
+[15/84] PASS Farhi.CrossEuler (4.4s)
+[16/84] PASS Farhi.CrossIntegral (6.6s)
+[17/84] PASS Farhi.Taylor (7.1s)
+[18/84] PASS Farhi.Envelope (6.9s)
+[19/84] PASS Farhi.OddIntegral (5.1s)
+[20/84] PASS Farhi.OddBounds (5.1s)
+[21/84] PASS Farhi.OddEnvelope (3.9s)
+[22/84] PASS Farhi.Crossing (7.4s)
+[23/84] PASS Farhi.ProductFlow (4.1s)
+[24/84] PASS Farhi.PrimeFactors (6.5s)
+[25/84] PASS Farhi.PrimeLocal (4.5s)
+[26/84] PASS Farhi.Convex (4.4s)
+[27/84] PASS Farhi.Bonus (6.3s)
+[28/84] PASS Farhi.Composite (6.5s)
+[29/84] PASS Farhi.Cancellation (3.8s)
+[30/84] PASS Farhi.Transfer (4.6s)
+[31/84] PASS Farhi.Interval (4.5s)
+[32/84] PASS Farhi.Upper (7.1s)
+[33/84] PASS Farhi.Extremal (3.5s)
+[34/84] PASS Farhi.Dirichlet (5.3s)
+[35/84] PASS Farhi.Geometric (3.8s)
+[36/84] PASS Farhi.Layers (4.2s)
+[37/84] PASS Farhi.Lower (4.7s)
+[38/84] PASS Farhi.RootFlow (4.6s)
+[39/84] PASS Farhi.Main (4.1s)
+[40/84] PASS Farhi.HighLayers (4.5s)
+[41/84] PASS Farhi.Tail (4.5s)
+[42/84] PASS Farhi.Distance (4.4s)
+[43/84] PASS Farhi.Loss (3.8s)
+[44/84] PASS Farhi.Semiprime (6.3s)
+[45/84] PASS Farhi.ChebyshevTail (5.4s)
+[46/84] PASS Farhi.PrimeTail (5.0s)
+[47/84] PASS Farhi.SemiprimeTail (5.4s)
+[48/84] PASS Farhi.Rough (4.9s)
+[49/84] PASS Farhi.Consequences (4.3s)
+[50/84] PASS Farhi.Statement (3.9s)
+[51/84] PASS Farhi.Witness (12.6s)
+[52/84] PASS Farhi.Transition (3.5s)
+[53/84] PASS Farhi.Omitted (3.9s)
+[54/84] PASS Farhi.StabilityBase (4.7s)
+[55/84] PASS Farhi.Mixed (21.5s)
+[56/84] PASS Farhi.Dichotomy (5.4s)
+[57/84] PASS Farhi.Stability (5.1s)
+[58/84] PASS Farhi.Pointwise (5.1s)
+[59/84] PASS Farhi.TailDefs (4.0s)
+[60/84] PASS Farhi.BernsteinData (4.8s)
+[61/84] PASS Farhi.CutoffDefs (3.2s)
+[62/84] PASS Farhi.CutoffIntegral (5.5s)
+[63/84] PASS Farhi.CutoffPoly (5.8s)
+[64/84] PASS Farhi.CutoffRows (12.7s)
+[65/84] PASS Farhi.BernsteinBasis (5.9s)
+[66/84] PASS Farhi.BernsteinSigns (8.3s)
+[67/84] PASS Farhi.BernsteinCalculus (5.1s)
+[68/84] PASS Farhi.Bernstein (4.4s)
+[69/84] PASS Farhi.TailKernel (5.1s)
+[70/84] PASS Farhi.TailFlux (5.1s)
+[71/84] PASS Farhi.TailIntegral (5.0s)
+[72/84] PASS Farhi.TailCut (4.2s)
+[73/84] PASS Farhi.TailEstimate (4.6s)
+[74/84] PASS Farhi.GeneralFlow (4.0s)
+[75/84] PASS Farhi.TailResult (6.8s)
+[76/84] PASS Farhi.Cutoff (7.1s)
+[77/84] PASS Farhi.ExponentialTails (4.7s)
+[78/84] PASS Farhi.ArbitraryBounds (6.6s)
+[79/84] PASS Farhi.Cubic (6.8s)
+[80/84] PASS Farhi.Arbitrary (4.0s)
+[81/84] PASS Farhi.TranslatedTail (4.1s)
+[82/84] PASS Farhi (3.9s)
+[83/84] PASS Audit (58.6s)
+def Farhi.Primitive : Set ℕ → Prop :=
+fun A => (∀ n ∈ A, 2 ≤ n) ∧ ∀ m ∈ A, ∀ n ∈ A, m ∣ n → m = n
+def Farhi.primes : Set ℕ :=
+{p | Nat.Prime p}
+def Farhi.w : ℝ → ℕ → ℝ :=
+fun h n => 1 / (↑n * (Real.log ↑n + h))
+def Farhi.F : ℝ → Set ℕ → ℝ :=
+fun h A => ∑' (n : ↑A), Farhi.w h ↑n
+def Farhi.piSum : ℝ → ℝ :=
+fun h => Farhi.F h Farhi.primes
+def Farhi.layer : ℕ → Set ℕ :=
+fun k => {n | ArithmeticFunction.cardFactors n = k}
+def Farhi.Pointwise : (ℕ → Set ℕ) → Set ℕ → Prop :=
+fun A B => ∀ (n : ℕ), ∀ᶠ (j : ℕ) in Filter.atTop, n ∈ A j ↔ n ∈ B
+def Farhi.distanceSum : ℝ → Set ℕ → ℝ :=
+fun h A => Farhi.F h (Farhi.primes \ A ∪ A \ Farhi.primes)
+def Farhi.stabilityValues : ℝ → Set ℝ :=
+fun h => {v | ∃ A, Farhi.Primitive A ∧ A ≠ Farhi.primes ∧ (Farhi.piSum h - Farhi.F h A) / Farhi.distanceSum h A = v}
+def Farhi.stability : ℝ → ℝ :=
+fun h => sInf (Farhi.stabilityValues h)
+def Farhi.Above : ℕ → Set ℕ → Prop :=
+fun X A => ∀ n ∈ A, X ≤ n
+def Farhi.TailSharp : ℕ → ℝ → Prop :=
+fun X h =>
+  (∀ (A : Set ℕ), Farhi.Primitive A → Farhi.Above X A → (Summable fun n => Farhi.w h ↑n) ∧ Farhi.F h A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.Above X A ∧ Farhi.F h A = y} 1
+structure Farhi.Root (t : ℝ) : Prop
+number of parameters: 1
+fields:
+  Farhi.Root.low : 0.78 < t
+  Farhi.Root.high : t < 0.90
+  Farhi.Root.eq : Farhi.piSum t = 1
+constructor:
+  Farhi.Root.mk {t : ℝ} (low : 0.78 < t) (high : t < 0.90) (eq : Farhi.piSum t = 1) : Farhi.Root t
+def Farhi.threshold : ℝ :=
+Classical.choose Farhi.crossing_enclosed
+Farhi.threshold_spec : Farhi.Root Farhi.threshold
+Farhi.threshold_unique {t : ℝ} (ht : 0 ≤ t) : Farhi.piSum t = 1 ↔ t = Farhi.threshold
+Farhi.sharp_erdos_sums {h : ℝ} (hh : 0 ≤ h) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → Summable fun n => Farhi.w h ↑n) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.F h A = y} (max (Farhi.piSum h) 1) ∧
+      (∀ (A : Set ℕ),
+          Farhi.Primitive A → (Farhi.F h A = max (Farhi.piSum h) 1 ↔ h ≤ Farhi.threshold ∧ A = Farhi.primes)) ∧
+        ((∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A) ↔ Farhi.threshold < h)
+Farhi.translated_erdos :
+  have P := {p | Nat.Prime p};
+  have good := fun A => (∀ n ∈ A, 2 ≤ n) ∧ ∀ m ∈ A, ∀ n ∈ A, m ∣ n → m = n;
+  have S := fun h A => ∑' (n : ↑A), 1 / (↑↑n * (Real.log ↑↑n + h));
+  ∃ t,
+    0.78 < t ∧
+      t < 0.90 ∧
+        S t P = 1 ∧
+          (∀ (u : ℝ), 0 ≤ u → (S u P = 1 ↔ u = t)) ∧
+            ∀ (h : ℝ),
+              0 ≤ h →
+                (∀ (A : Set ℕ), good A → Summable fun n => 1 / (↑↑n * (Real.log ↑↑n + h))) ∧
+                  IsLUB {y | ∃ A, good A ∧ S h A = y} (max (S h P) 1) ∧
+                    (∀ (A : Set ℕ), good A → (S h A = max (S h P) 1 ↔ h ≤ t ∧ A = P)) ∧
+                      ((∃ A, good A ∧ S h P < S h A) ↔ t < h)
+Farhi.farhi_interval : {h | 0 ≤ h ∧ ∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A} = Set.Ioi Farhi.threshold
+Farhi.no_maximizer {h : ℝ} (hh : Farhi.threshold < h) {A : Set ℕ} (ha : Farhi.Primitive A) :
+  ∃ B, Farhi.Primitive B ∧ Farhi.F h A < Farhi.F h B
+Farhi.farhi_conjecture_fails {h : ℝ} (hh : Farhi.threshold < h) (k : ℕ) (hk : 1 ≤ k) :
+  ∃ A, Farhi.Primitive A ∧ Farhi.F h (Farhi.layer k) < Farhi.F h A
+Farhi.layers_beat_primes {h : ℝ} (hh : Farhi.threshold < h) (K : ℕ) :
+  ∃ k, K < k ∧ Farhi.piSum h < Farhi.F h (Farhi.layer k)
+Farhi.above_layers {h : ℝ} (hh : 0.78 ≤ h) (j : ℕ) (hj : 2 ≤ j) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → (∀ n ∈ A, j ≤ ArithmeticFunction.cardFactors n) → Farhi.F h A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ (∀ n ∈ A, j ≤ ArithmeticFunction.cardFactors n) ∧ Farhi.F h A = y} 1
+Farhi.optimal_stability {t : ℝ} (ht : Farhi.Root t) :
+  ∃ h₀,
+    0.78 < h₀ ∧
+      h₀ < t ∧
+        ∀ h ∈ Set.Icc h₀ t,
+          IsGLB (Farhi.stabilityValues h) ((Farhi.piSum h - 1) / (Farhi.piSum h + 1)) ∧
+            ∀ (A : Set ℕ),
+              Farhi.Primitive A →
+                A ≠ Farhi.primes →
+                  (Farhi.piSum h - 1) / (Farhi.piSum h + 1) < (Farhi.piSum h - Farhi.F h A) / Farhi.distanceSum h A
+Farhi.sharp_stability :
+  (∀ h ∈ Set.Ico 0 Farhi.threshold, 0 < Farhi.stability h) ∧
+    (∃ h₀,
+        0.78 < h₀ ∧
+          h₀ < Farhi.threshold ∧
+            ∀ h ∈ Set.Icc h₀ Farhi.threshold,
+              Farhi.stability h = (Farhi.piSum h - 1) / (Farhi.piSum h + 1) ∧
+                Farhi.stability h ∉ Farhi.stabilityValues h) ∧
+      ∃ η,
+        0 < η ∧
+          ∀ (A : Set ℕ),
+            Farhi.Primitive A →
+              (2 ∈ A → η * Farhi.F Farhi.threshold (Farhi.primes \ A) ≤ 1 - Farhi.F Farhi.threshold A) ∧
+                (2 ∉ A → η * Farhi.F Farhi.threshold (Farhi.primes ∩ A) ≤ 1 - Farhi.F Farhi.threshold A)
+Farhi.Root.pointwise_below {h t : ℝ} {A : ℕ → Set ℕ} (ht : Farhi.Root t) (hh : 0 ≤ h) (hlt : h < t)
+  (ha : ∀ (j : ℕ), Farhi.Primitive (A j))
+  (hlim : Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (Farhi.piSum h))) :
+  Farhi.Pointwise A Farhi.primes
+Farhi.Root.pointwise_above {h t : ℝ} {A : ℕ → Set ℕ} (ht : Farhi.Root t) (hlt : t < h)
+  (ha : ∀ (j : ℕ), Farhi.Primitive (A j)) (hlim : Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds 1)) :
+  Farhi.Pointwise A ∅
+Farhi.pointwise_classification {h : ℝ} (hh : 0 ≤ h) (B : Set ℕ) :
+  (∃ A,
+      (∀ (j : ℕ), Farhi.Primitive (A j)) ∧
+        Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (max (Farhi.piSum h) 1)) ∧ Farhi.Pointwise A B) ↔
+    h ≤ Farhi.threshold ∧ B = Farhi.primes ∨ Farhi.threshold ≤ h ∧ B = ∅
+Farhi.extremizing_subsequence {h : ℝ} (hh : 0 ≤ h) {A : ℕ → Set ℕ} (ha : ∀ (j : ℕ), Farhi.Primitive (A j))
+  (hlim : Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (max (Farhi.piSum h) 1))) {φ : ℕ → ℕ}
+  (hφ : StrictMono φ) {B : Set ℕ} (hb : Farhi.Pointwise (A ∘ φ) B) :
+  h ≤ Farhi.threshold ∧ B = Farhi.primes ∨ Farhi.threshold ≤ h ∧ B = ∅
+Farhi.high_challenger_below {h c : ℝ} (hh : 0 ≤ h) (hc : c < 1) (X : ℕ) :
+  ∃ S, Farhi.Primitive ↑S ∧ (∀ n ∈ S, X ≤ n) ∧ c < ∑ n ∈ S, Farhi.w h n ∧ ∑ n ∈ S, Farhi.w h n < 1
+Farhi.exact_tail {X : ℕ} (hX : 993 ≤ X) {h : ℝ} (hh : -1e-2 ≤ h) : Farhi.TailSharp X h
+Farhi.ordinary_tail {X : ℕ} (hX : 1000 ≤ X) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → Farhi.Above X A → (Summable fun n => Farhi.w 0 ↑n) ∧ Farhi.F 0 A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.Above X A ∧ Farhi.F 0 A = y} 1
+Farhi.cubic_tail {C : ℝ} (hC : 0 ≤ C) {X : ℕ} (hX : 49 * (C + 20) ^ 3 ≤ Real.log ↑X) {h : ℝ} (hh : -C ≤ h) :
+  Farhi.TailSharp X h
+Farhi.every_fixed_shift (h : ℝ) : ∃ N, ∀ (X : ℕ), N ≤ X → Farhi.TailSharp X h
+Farhi.general_flow {B D : ℕ → ℝ → ℝ} (h : Farhi.Tails B D) :
+  ∃ v,
+    (∀ (S : Finset ℕ), Farhi.Primitive ↑S → ∑ n ∈ S, v n ≤ 1) ∧
+      ∀ (n : ℕ),
+        2 ≤ n →
+          have e := n.factorization 2;
+          have l := Real.log ↑n - ↑e * Real.log 2;
+          ∀ (I : ℝ),
+            Farhi.Transform.Integral
+                (fun t =>
+                  Farhi.Transform.decay l t * Farhi.V (Farhi.Transform.x t) * (D e t + l * (B e t - B (e + 1) t / 2)))
+                I →
+              I ≤ ↑n * v n
+Farhi.Cutoff.row_bound {e : ℕ} (he : e ≤ 10) {l : ℝ} (hl : 0 ≤ l) (hlo : 6.9 - 0.694 * ↑e ≤ l) :
+  20 * 50000 <
+    (l + 0.693 * ↑e - 1e-2) * Farhi.Cutoff.value (Farhi.Cutoff.terms (Farhi.Cutoff.c e) (Farhi.Cutoff.c (e + 1))) l
+Farhi.fixed_challenger : ∃ A, Farhi.Primitive A ∧ ∀ᶠ (h : ℝ) in Filter.atTop, Farhi.piSum h < Farhi.F h A
+Farhi.qualitative_transition : ∃ c, ∀ (h : ℝ), 0 ≤ h → (Farhi.BeatsPrimes h ↔ c < h)
+'Farhi.threshold_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.threshold_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.sharp_erdos_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.translated_erdos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.farhi_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.no_maximizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.farhi_conjecture_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.layers_beat_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.above_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.optimal_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.sharp_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Root.pointwise_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Root.pointwise_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.pointwise_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.extremizing_subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.high_challenger_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.exact_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.ordinary_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.cubic_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.every_fixed_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.general_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Cutoff.row_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.fixed_challenger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.qualitative_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Audit axiom audit (24 declarations)
+[84/84] PASS Farhi.AuditCore (16.9s)
+def Farhi.Primitive : Set ℕ → Prop :=
+fun A => (∀ n ∈ A, 2 ≤ n) ∧ ∀ m ∈ A, ∀ n ∈ A, m ∣ n → m = n
+def Farhi.primes : Set ℕ :=
+{p | Nat.Prime p}
+def Farhi.w : ℝ → ℕ → ℝ :=
+fun h n => 1 / (↑n * (Real.log ↑n + h))
+def Farhi.F : ℝ → Set ℕ → ℝ :=
+fun h A => ∑' (n : ↑A), Farhi.w h ↑n
+def Farhi.piSum : ℝ → ℝ :=
+fun h => Farhi.F h Farhi.primes
+def Farhi.threshold : ℝ :=
+Classical.choose Farhi.crossing_enclosed
+structure Farhi.Root (t : ℝ) : Prop
+number of parameters: 1
+fields:
+  Farhi.Root.low : 0.78 < t
+  Farhi.Root.high : t < 0.90
+  Farhi.Root.eq : Farhi.piSum t = 1
+constructor:
+  Farhi.Root.mk {t : ℝ} (low : 0.78 < t) (high : t < 0.90) (eq : Farhi.piSum t = 1) : Farhi.Root t
+Farhi.threshold_spec : Farhi.Root Farhi.threshold
+Farhi.threshold_unique {t : ℝ} (ht : 0 ≤ t) : Farhi.piSum t = 1 ↔ t = Farhi.threshold
+Farhi.sharp_erdos_sums {h : ℝ} (hh : 0 ≤ h) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → Summable fun n => Farhi.w h ↑n) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.F h A = y} (max (Farhi.piSum h) 1) ∧
+      (∀ (A : Set ℕ),
+          Farhi.Primitive A → (Farhi.F h A = max (Farhi.piSum h) 1 ↔ h ≤ Farhi.threshold ∧ A = Farhi.primes)) ∧
+        ((∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A) ↔ Farhi.threshold < h)
+Farhi.farhi_interval : {h | 0 ≤ h ∧ ∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A} = Set.Ioi Farhi.threshold
+Farhi.no_maximizer {h : ℝ} (hh : Farhi.threshold < h) {A : Set ℕ} (ha : Farhi.Primitive A) :
+  ∃ B, Farhi.Primitive B ∧ Farhi.F h A < Farhi.F h B
+'Farhi.threshold_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.threshold_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.sharp_erdos_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.farhi_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.no_maximizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Farhi.AuditCore axiom audit (5 declarations)
+Ordered Lean source SHA256 59383558114e4a2f9cf1c9b39b8cc71c3071bdc8fdecf74ec85bdfab2d003abe
+Replaying 82 modules against their imports
+[01/82] REPLAY PASS Farhi.Basic
+[02/82] REPLAY PASS Farhi.Prime
+[03/82] REPLAY PASS Farhi.Rational
+[04/82] REPLAY PASS Farhi.EnvelopeDefs
+[05/82] REPLAY PASS Farhi.Laplace
+[06/82] REPLAY PASS Farhi.CrossSeries
+[07/82] REPLAY PASS Farhi.CrossJ
+[08/82] REPLAY PASS Farhi.Edge
+[09/82] REPLAY PASS Farhi.Kernel
+[10/82] REPLAY PASS Farhi.FlowCalculus
+[11/82] REPLAY PASS Farhi.OddEuler
+[12/82] REPLAY PASS Farhi.LogBounds
+[13/82] REPLAY PASS Farhi.CrossLog
+[14/82] REPLAY PASS Farhi.CrossRemainder
+[15/82] REPLAY PASS Farhi.CrossEuler
+[16/82] REPLAY PASS Farhi.CrossIntegral
+[17/82] REPLAY PASS Farhi.Taylor
+[18/82] REPLAY PASS Farhi.Envelope
+[19/82] REPLAY PASS Farhi.OddIntegral
+[20/82] REPLAY PASS Farhi.OddBounds
+[21/82] REPLAY PASS Farhi.OddEnvelope
+[22/82] REPLAY PASS Farhi.Crossing
+[23/82] REPLAY PASS Farhi.ProductFlow
+[24/82] REPLAY PASS Farhi.PrimeFactors
+[25/82] REPLAY PASS Farhi.PrimeLocal
+[26/82] REPLAY PASS Farhi.Convex
+[27/82] REPLAY PASS Farhi.Bonus
+[28/82] REPLAY PASS Farhi.Composite
+[29/82] REPLAY PASS Farhi.Cancellation
+[30/82] REPLAY PASS Farhi.Transfer
+[31/82] REPLAY PASS Farhi.Interval
+[32/82] REPLAY PASS Farhi.Upper
+[33/82] REPLAY PASS Farhi.Extremal
+[34/82] REPLAY PASS Farhi.Dirichlet
+[35/82] REPLAY PASS Farhi.Geometric
+[36/82] REPLAY PASS Farhi.Layers
+[37/82] REPLAY PASS Farhi.Lower
+[38/82] REPLAY PASS Farhi.RootFlow
+[39/82] REPLAY PASS Farhi.Main
+[40/82] REPLAY PASS Farhi.HighLayers
+[41/82] REPLAY PASS Farhi.Tail
+[42/82] REPLAY PASS Farhi.Distance
+[43/82] REPLAY PASS Farhi.Loss
+[44/82] REPLAY PASS Farhi.Semiprime
+[45/82] REPLAY PASS Farhi.ChebyshevTail
+[46/82] REPLAY PASS Farhi.PrimeTail
+[47/82] REPLAY PASS Farhi.SemiprimeTail
+[48/82] REPLAY PASS Farhi.Rough
+[49/82] REPLAY PASS Farhi.Consequences
+[50/82] REPLAY PASS Farhi.Statement
+[51/82] REPLAY PASS Farhi.Witness
+[52/82] REPLAY PASS Farhi.Transition
+[53/82] REPLAY PASS Farhi.Omitted
+[54/82] REPLAY PASS Farhi.StabilityBase
+[55/82] REPLAY PASS Farhi.Mixed
+[56/82] REPLAY PASS Farhi.Dichotomy
+[57/82] REPLAY PASS Farhi.Stability
+[58/82] REPLAY PASS Farhi.Pointwise
+[59/82] REPLAY PASS Farhi.TailDefs
+[60/82] REPLAY PASS Farhi.BernsteinData
+[61/82] REPLAY PASS Farhi.CutoffDefs
+[62/82] REPLAY PASS Farhi.CutoffIntegral
+[63/82] REPLAY PASS Farhi.CutoffPoly
+[64/82] REPLAY PASS Farhi.CutoffRows
+[65/82] REPLAY PASS Farhi.BernsteinBasis
+[66/82] REPLAY PASS Farhi.BernsteinSigns
+[67/82] REPLAY PASS Farhi.BernsteinCalculus
+[68/82] REPLAY PASS Farhi.Bernstein
+[69/82] REPLAY PASS Farhi.TailKernel
+[70/82] REPLAY PASS Farhi.TailFlux
+[71/82] REPLAY PASS Farhi.TailIntegral
+[72/82] REPLAY PASS Farhi.TailCut
+[73/82] REPLAY PASS Farhi.TailEstimate
+[74/82] REPLAY PASS Farhi.GeneralFlow
+[75/82] REPLAY PASS Farhi.TailResult
+[76/82] REPLAY PASS Farhi.Cutoff
+[77/82] REPLAY PASS Farhi.ExponentialTails
+[78/82] REPLAY PASS Farhi.ArbitraryBounds
+[79/82] REPLAY PASS Farhi.Cubic
+[80/82] REPLAY PASS Farhi.Arbitrary
+[81/82] REPLAY PASS Farhi.TranslatedTail
+[82/82] REPLAY PASS Farhi.AuditCore
+PASS in 1017.4s

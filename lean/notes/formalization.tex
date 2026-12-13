@@ -1,0 +1,323 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.85in,hcentering]{geometry}
+\usepackage[hidelinks,pdftitle={Sharp Erdos sums on primitive sets in Lean 4}]{hyperref}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\hh}{h_*}
+\newcommand{\dd}{\,dt}
+\newcommand{\N}{\mathbb N}
+\newcommand{\om}{\Omega}
+\newcommand{\e}{\varepsilon}
+
+\newcommand{\module}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\source}[1]{\par\medskip\noindent{\small\textit{Lean files.} #1\par}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\title[Sharp Erd\H{o}s sums in Lean 4]{Sharp Erd\H{o}s sums on primitive sets in Lean 4}
+\date{}
+\begin{document}
+\begin{abstract}
+The Lean proof determines the supremum of the translated Erd\H{o}s
+sum over all primitive sets. It gives the unique maximizer up to the
+transition and proves nonattainment above it. This supplement explains
+the deterministic proof, how to inspect the theorem, and two explicit
+bounds for the problem with a lower cutoff.
+\end{abstract}
+\maketitle
+\section{The formal statement}
+A subset $A$ of the integers at least two is primitive if $m,n\in A$ and
+$m\mid n$ imply $m=n$. Let $\Pp$ be the set of primes. Write
+\[
+ w_h(n)=\frac{1}{n(\log n+h)},\qquad F_h(A)=\sum_{n\in A}w_h(n),
+ \qquad \pi_h=F_h(\Pp).
+\]
+All logarithms are natural. The first theorem concerns real $h\ge0$.
+
+\medskip
+\noindent\textbf{Theorem.}
+\emph{There is a unique nonnegative $\hh$ with $\pi_{\hh}=1$, and
+$0.78<\hh<0.90$. For every $h\ge0$, all the primitive sums converge and}
+\[
+ \sup_{A\ \mathrm{primitive}} F_h(A)=\max\{\pi_h,1\}.
+\]
+\emph{A primitive set $A$ attains this supremum exactly when $h\le\hh$ and $A=\Pp$.
+Some primitive set beats the primes exactly when $h>\hh$.}
+
+\medskip
+The theorem \code{Farhi.translated_erdos} in \module{Statement.lean}
+states every condition directly. The quantifier ranges over arbitrary
+sets of natural numbers. The lower bound on their members excludes
+zero and one. Each sum uses the subtype of members, so every term
+appears once. The assertion \module{Summable} guarantees convergence
+and \module{IsLUB} gives both directions of the supremum claim.
+
+Above $\hh$ every primitive set has a strictly better competitor.
+In particular every layer $\Pp_k=\{n:\Omega(n)=k\}$, $k\ge1$, fails
+to maximize. Here $\Omega$ counts prime factors with multiplicity.
+This answers the questions about the exceptional interval and Conjecture
+3.6 in \href{https://arxiv.org/pdf/1709.08708v2\#page=10}{Farhi (arXiv:1709.08708v2,
+p.~10)}. The crossing coincides with the limiting crossing
+studied by \href{https://arxiv.org/abs/2110.10146v2}{Lichtman (arXiv:2110.10146v2)}.
+
+The divisibility flow builds on the work of
+\href{https://arxiv.org/abs/2605.00301}{Alexeev et al. (arXiv:2605.00301)}.
+They credit GPT-5.4 Pro with the initial von Mangoldt chain method.
+The present argument changes the rate at two and then redistributes
+mass between the two edges arriving at twice an odd prime.
+
+\subsection*{Guide to the argument}
+Section~2 locates the crossing. Section~3 uses a flow on the divisibility
+order to handle sets meeting many different layers. Section~4 proves
+the matching lower bound using a weighted average of the layers and
+explains the stability result. Section~5 covers cutoffs and verification.
+The local analytic estimates cited below are proved in the Lean sources.
+\source{\module{Basic}, \module{Main}, \module{Statement}, \module{Consequences}.
+All module names refer to the \module{Farhi/} directory.}
+
+\newpage
+\section{Locating the crossing with rational bounds}
+The estimate $\prod_{p\le x}p\le4^x$ for $x\ge1$ gives
+$\sum_{2^j\le p<2^{j+1}} w_h(p)\ll j^{-2}$ uniformly for $h\ge0$ and $j\ge1$.
+Thus $\pi_h$ is continuous. It strictly decreases term by term.
+
+For $t>0$, put $x=e^{-t}$ and $Z(t)=\sum_{m\ {\rm odd}}m^{-1-t}$. The
+two estimates from \module{OddEnvelope} used here are
+\[
+ (1-x^2)(1-0.3x(1-x))\le Z(t)^{-1}
+ \le (1-x^2)(1-0.255x^{1.1}(1-x)).
+\]
+The proof compares $Z$ with elementary bounds from the integral test
+and convexity. After clearing denominators it checks signs of sums of
+$(a+bu)e^{ju}$ at $u=t/100$. For degree $r\ge1$ the coefficient
+times $r!$ is $(aj+rb)j^{r-1}$. A finite test handles degrees zero
+through fifteen. Bounding the negative terms relative to the largest
+base at degree sixteen controls the entire remaining series.
+
+\subsection*{Isolate the contribution of prime powers}
+The odd Euler product and termwise integration give
+\[
+ \pi_h=\frac1{2(h+\log2)}+\int_0^\infty e^{-ht}\log Z(t)\dd-R_h,\quad
+ R_h=\sum_{p>2}\sum_{j\ge2}\frac1{j p^j(h+j\log p)}.
+\]
+The common part of the two logarithmic bounds integrates to
+\[
+ J(h)=\int_0^\infty e^{-ht}(-\log(1-x^2))\dd
+     =\sum_{j\ge1}\frac1{j(2j+h)}.
+\]
+Put $a=0.78$, $b=0.90$. For $n\ge8$, compare term $n+1$ with
+$T_c(n)-T_c(n+1)$, where $T_c(n)=1/[2(n+c)]$. Clearing denominators
+gives a lower bound at $a$ for $c=0.71$ and an upper bound at $b$
+for $c=0$. The first eight terms then give $J(a)\ge0.64806$ and
+$J(b)\le0.6341$.
+
+For $p=3,5,7,11,13$, retain $j=2,3$ and bound the rest of $R_a$
+at $p$ by $1/[4p^4(1-1/p)(a+4\log p)]$. Use respective lower
+bounds $1.09,1.60,1.94,2.39,2.56$ for the logarithms. For $p\ge17$,
+use $\log p\ge2.83$ and sum over all odd integers $p\ge17$. Their
+total contribution is at most $1/[60(a+5.66)]$, since
+$1/[2p(p-1)]\le 1/[4(p-2)]-1/(4p)$. This gives $R_a\le0.03453$.
+
+Finally $u\le-\log(1-u)\le u/(1-u)$ for $0\le u<1$, and
+$0.3x(1-x)\le3/40$. At $b$ retain only $(p,j)=(3,2)$ in the
+subtracted error. The two bounds become
+\begin{align*}
+ \pi_a&\ge\frac1{2(a+0.693148)}+0.64806+
+ \frac{0.255}{(a+1.1)(a+2.1)}-0.03453>1,\\
+ \pi_b&\le\frac1{2(b+0.693)}+0.6341+
+ \frac{12}{37(b+1)(b+2)}-\frac1{18(b+2.2)}<1.
+\end{align*}
+\source{\module{Prime}, \module{Taylor}, \module{Envelope}, \module{OddEnvelope},
+\module{CrossJ}, \module{CrossRemainder}, \module{CrossIntegral}, \module{Crossing}.}
+
+\newpage
+\section{A finite cut on the divisibility order}
+Set $a_2=1$ and
+$a_p=\log p$ for odd primes, $q_p=\exp(-a_pt)/p$ for $t>0$,
+and $Z(t)=\sum_{m\ {\rm odd}}m^{-1-t}$. For $n\ge1$ put
+\[
+ m_t(n)=\frac{1-q_2}{Z(t)}\prod_{p\mid n} q_p^{v_p(n)},\qquad
+ c(n,p)=\int_0^\infty m_t(n)(v_p(n)+1)
+                       \frac{a_pq_p}{1-q_p}\dd .
+\]
+The nonnegative number $c(n,p)$ is assigned to the edge $n\to np$.
+Let $\rho(n)=\sum_{p\mid n}c(n/p,p)$ for $n>1$ and $\rho(1)=1$.
+
+\subsection*{A finite inequality}
+For every finite set $S$ of primes,
+\begin{equation}\label{ineq}
+ \sum_{p\in S}c(n,p)\le \rho(n).
+\end{equation}
+To prove this, take a finite set $D$ of primes containing $2$, $S$
+and all factors of $n$. In $m_t$ replace $(1-q_2)/Z(t)$ by
+$\prod_{p\in D}(1-q_p)$, writing $m_t^D,c^D$ for the modified
+expressions. Differentiation gives
+\[
+ (m_t^D(n))'=m_t^D(n)\left(
+ \sum_{p\in D}(v_p(n)+1)\frac{a_pq_p}{1-q_p}
+ -\sum_{p\mid n}\frac{v_p(n)a_p}{1-q_p}\right).
+\]
+Integrate first on compact intervals, then take the endpoint limits.
+The second sum gives the incoming edges. The boundary term is
+$\mathbf1_{n=1}-m_0^D(n)\le \mathbf1_{n=1}$. Drop the outgoing
+edges outside $S$. As $D$ exhausts the primes, the Euler product
+gives $m_t^D(n)\to m_t(n)$. Each retained edge has integrand at most
+$2(v_p(n)+1)a_pq_p$, which is integrable. Dominated convergence for
+each of the finitely many edges proves \eqref{ineq}.
+
+
+\subsection*{Match the weights of the primes}
+For each odd prime $p$, put $d_p=w_{\hh}(p)-\rho(p)$.
+The two local estimates in \module{Composite} and \module{PrimeLocal} are
+\[
+ \rho(n)>w_{0.78}(n)\quad(n\text{ composite}),\qquad
+ -c(p,2)<d_p<c(2,p).
+\]
+These estimates follow by bounding the integrands via the odd Euler
+product and integrating explicit exponential sums.
+
+Add $d_p$ to $c(p,2)$ and subtract it from $c(2,p)$. The edges stay
+nonnegative and incoming mass at $2p$ stays fixed. At odd $p$ the new
+outgoing bound is $w_{\hh}(p)$. At $2$, enlarge any finite set of prime
+directions to a set $Q$ containing $2$. The adjusted outgoing sum in
+those directions is at most
+\[
+ \rho(2)-\sum_{p\in Q,\ p>2}d_p\le
+ 1-\sum_{p\in Q,\ p>2}w_{\hh}(p)
+\]
+by \eqref{ineq} at $1$. Exhausting the primes gives $w_{\hh}(2)$.
+
+Write $W(p)=w_{\hh}(p)$ at primes and $W(n)=\rho(n)$ at composites.
+For $0\le h\le\hh$ let $R(n)=(\log n+\hh)/(\log n+h)$, nonincreasing
+in $n$. For finite primitive $A$, sum over its divisors greater than
+one. Each internal edge carries at most its weight times $R$ at its
+source. Cancelling these edges gives
+\[
+ F_h(A)\le\sum_{n\in A}R(n)W(n)\le
+ \sum_{p\mid\prod_{n\in A}n} w_h(p)\le\pi_h.
+\]
+The majorant is summable on any primitive set by the finite bound.
+One composite gives a strict gain even for infinite sets. A proper
+subset of the primes loses a positive term. For $h>\hh$, every nonempty
+set has $F_h(A)<F_{\hh}(A)\le1$, and the empty set has sum zero.
+\source{\module{Kernel}, \module{ProductFlow}, \module{Transfer}, \module{Cancellation}, \module{Upper}, \module{RootFlow}.}
+
+\newpage
+\section{The matching lower bound and stability}
+Let $M$ bound all finite subsums in all layers $\Pp_k$ with $k\ge1$.
+For $0<z<1$ and $t>0$ define
+\[
+ G_z(t)=\sum_{n\ge1}z^{\om(n)}n^{-1-t}
+ =\prod_p(1-zp^{-1-t})^{-1},\qquad \om(1)=0.
+\]
+In this section the factor at $2$ is the usual one. For $q=p^{-1-t}$,
+\[
+ -z\log(1-q)+\log(1-zq)
+ =\sum_{j\ge2}\frac{(z-z^j)q^j}{j}
+ \le (1-z)\frac{q^2}{1-q}\le\frac{2(1-z)}{p^2}.
+\]
+The integral test gives $\zeta(1+t)\ge1/t$. Set $E=2\sum_{n\ge1}n^{-2}$.
+Then $G_z(t)\ge e^{-(1-z)E}t^{-z}$.
+
+\subsection*{Use a geometric partition}
+Fix $\delta>0$ and put $t_j=\delta z^j$, $\Delta_j=t_j-t_{j+1}$.
+For $u>0$, $u\Delta_j e^{-ut_j}\le e^{-ut_{j+1}}-e^{-ut_j}$.
+Apply this with $u=\log n+h$ and sum by layers to obtain
+\[
+ e^{-h\delta}\sum_{j<N}\Delta_j(G_z(t_j)-1)
+ \le\sum_{k\ge1}z^k F_h(\Pp_k)\le\frac{zM}{1-z}.
+\]
+For the reverse estimate, integrate $(1-z)t^{-z}$ on
+$[t_{j+1},t_j]$ and use $t_{j+1}^{-z}=z^{-z}t_j^{-z}\le z^{-1}t_j^{-z}$.
+This gives $z(t_j^{1-z}-t_{j+1}^{1-z})\le(1-z)\Delta_j t_j^{-z}$.
+Insert the bound for $G_z$, multiply by $1-z$ and let $N$ tend to
+infinity. We obtain
+\[
+ e^{-h\delta}\left(e^{-(1-z)E}z\delta^{1-z}-(1-z)\delta\right)\le zM.
+\]
+Taking $z\uparrow1$ and then $\delta\downarrow0$ gives $M\ge1$.
+Together with the prime set and Section~3 this proves the theorem.
+
+Any finite list of layers has sums tending to zero as the shift
+increases. Applying $M\ge1$ at a larger shift shows that arbitrarily
+high layers beat every prescribed level below one at the original shift.
+
+\subsection*{The best stability constant}
+Let $K(h)$ be the infimum of $(\pi_h-F_h(A))/F_h(A\triangle\Pp)$
+over primitive $A\ne\Pp$. The denominator is the sum of the weights of
+the omitted primes and the included composites. The formal proof
+establishes $K(h)>0$ for $0\le h<\hh$.
+There is an $h_0$ with $0.78<h_0<\hh$ such that for every
+$h\in[h_0,\hh]$ and every primitive $A\ne\Pp$ we have
+\[
+ \pi_h F_h(A\setminus\Pp)< F_h(\Pp\setminus A)
+ \qquad
+ K(h)=\frac{\pi_h-1}{\pi_h+1}.
+\]
+Indeed the inequality gives strictness for every individual ratio,
+and the high layers approach the bound along a subsequence.
+
+The proof also identifies the possible limits of extremizing sequences.
+Convergence means eventual agreement at each fixed integer. Below the
+crossing every extremizing sequence converges to the primes. Above it
+every such sequence converges to the empty set. At the crossing either
+limit is possible and these exhaust the subsequential limits.
+\source{\module{Dirichlet}, \module{Geometric}, \module{Layers}, \module{Lower},
+\module{HighLayers}, \module{Stability}, \module{Pointwise}.}
+
+\newpage
+\section{Lower cutoffs and verification}
+For a positive integer $X$ restrict the primitive sets to $[X,\infty)$.
+In either range below all the sums converge, each sum is strictly less
+than one, and the supremum is one.
+\begin{align*}
+ &X\ge993,\qquad h\ge-0.01,\\
+ &\log X\ge49(C+20)^3,\qquad C\ge0,\qquad h\ge-C.
+\end{align*}
+These are sufficient conditions. The matching lower bound follows
+from Section~4 at shift $\max(h,0)$ since every integer in $\Pp_k$
+is at least $2^k$. The upper bounds use a common flow inequality.
+
+\subsection*{Change the distribution of the exponent of two}
+Write $n=2^e m$ with $m$ odd, $\ell=\log m$, $x=e^{-t}$ and
+$V(x)=(1-x^2)(1-0.3x(1-x))$. Replace the geometric tail at two by
+$2^{-e}B_e(t)$, and put $D_e=-B_e'$. For either choice below, the
+conditions in \module{TailDefs} give a function $v$ of total mass at
+most one on every finite primitive set, with
+\[
+ n v(n)\ \ge\int_0^\infty e^{-\ell t}V(e^{-t})
+ \big[D_e(t)+\ell\big(B_e(t)-B_{e+1}(t)/2\big)\big]\dd .
+\]
+The proof differentiates the finite product and sums incoming
+densities before taking the infimum over finite prime cutoffs.
+
+For the first range, $B_e(t)$ is a polynomial of degree at most
+$35$ in $e^{-6t}$. The rows agree for all $e\ge10$. Lean checks
+the derivative and step inequalities using the Bernstein basis.
+The integral is a rational function of $\ell$. After clearing positive
+denominators, eleven checks on polynomial coefficients give
+$n v(n)>1/(\log n-0.01)$ for $n\ge993$. The kernel performs the
+integer tests by Kronecker substitution.
+
+For the second range, take $u=C+20$ and
+$B_e(t)=\exp(-2u\min(e,\lceil 3u\rceil)t)$. Splitting at the cap
+gives $n v(n)>1/(\log n-C)$ in the stated range. The notes
+\module{cubic.md} and \module{kronecker.md} give the details.
+\source{\module{GeneralFlow}, \module{Cutoff}, \module{Cubic}, \module{TranslatedTail}.}
+
+\subsection*{Reproducing the checks}
+With Lean 4.29.0, Lake and Python 3.10 or later, run
+\code{lake exe cache get} followed by \code{lake env python3 verify.py}.
+The script compiles the 84 sources, audits 24 public declarations
+and replays the 82 modules under \module{Farhi/} with Lean's
+\module{leanchecker}. The allowed axioms are \code{propext},
+\code{Classical.choice} and \code{Quot.sound}. See \module{verification.log}
+for the statements, dependencies and source digest.
+
+\medskip
+\noindent\textit{Scope and provenance.}
+This work was developed with assistance from OpenAI Codex (GPT-6.3 Astra). Corrections are welcome. The formalization
+leaves the sharp iterated-logarithm correction and detailed layer
+asymptotics outside its scope.
+\end{document}
