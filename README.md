@@ -34,6 +34,10 @@ Build with a current TeX Live installation and latexmk.
 latexmk -pdf -halt-on-error primitive-sets.tex
 ```
 
+## Related research
+
+[The critical exponents of k-primitive sets](https://github.com/yankaled/k-primitive-sets) proves that the ordinary and strong critical exponents both equal $1/k$ for every integer $k \ge 2$.
+
 ## Acknowledgment and citation
 
 This work was developed with assistance from OpenAI Codex (GPT-6.3 Astra).
