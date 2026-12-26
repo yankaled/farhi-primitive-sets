@@ -1,0 +1,3 @@
+'Farhi.Jumps.Stable.avoid_early' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.full_lemma9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Continued.full_lemma13' depends on axioms: [propext, Classical.choice, Quot.sound]

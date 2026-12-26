@@ -1,0 +1,285 @@
+Farhi.Basic
+Farhi.Rational
+Farhi.EnvelopeDefs
+Farhi.Laplace
+Farhi.TailDefs
+Farhi.Convex
+Farhi.LogBounds
+Farhi.Edge
+Farhi.Kernel
+Farhi.FlowCalculus
+Farhi.OddEuler
+Farhi.Bonus
+Farhi.Taylor
+Farhi.Envelope
+Farhi.OddIntegral
+Farhi.OddBounds
+Farhi.OddEnvelope
+Farhi.TailKernel
+Farhi.TailFlux
+Farhi.TailIntegral
+Farhi.Cancellation
+Farhi.TailCut
+Farhi.Prime
+Farhi.CrossSeries
+Farhi.CrossJ
+Farhi.CrossLog
+Farhi.CrossRemainder
+Farhi.CrossEuler
+Farhi.CrossIntegral
+Farhi.Crossing
+Farhi.ProductFlow
+Farhi.PrimeFactors
+Farhi.PrimeLocal
+Farhi.Composite
+Farhi.Transfer
+Farhi.Interval
+Farhi.Upper
+Farhi.Extremal
+Farhi.Dirichlet
+Farhi.Geometric
+Farhi.Layers
+Farhi.Lower
+Farhi.RootFlow
+Farhi.Main
+Farhi.BernsteinData
+Farhi.CutoffDefs
+Farhi.CutoffIntegral
+Farhi.CutoffPoly
+Farhi.CutoffRows
+Farhi.BernsteinBasis
+Farhi.BernsteinSigns
+Farhi.BernsteinCalculus
+Farhi.Bernstein
+Farhi.TailEstimate
+Farhi.GeneralFlow
+Farhi.Tail
+Farhi.TailResult
+Farhi.Cutoff
+Farhi.HighLayers
+Farhi.Distance
+Farhi.Loss
+Farhi.Semiprime
+Farhi.ChebyshevTail
+Farhi.PrimeTail
+Farhi.SemiprimeTail
+Farhi.Rough
+Farhi.Consequences
+Farhi.Statement
+Farhi.Witness
+Farhi.Transition
+Farhi.Omitted
+Farhi.StabilityBase
+Farhi.Mixed
+Farhi.Dichotomy
+Farhi.Stability
+Farhi.Pointwise
+Farhi.ExponentialTails
+Farhi.ArbitraryBounds
+Farhi.Cubic
+Farhi.Arbitrary
+Farhi.TranslatedTail
+Farhi
+Audit
+PASS Audit axiom audit (24 declarations)
+def Farhi.Primitive : Set ℕ → Prop :=
+fun A => (∀ n ∈ A, 2 ≤ n) ∧ ∀ m ∈ A, ∀ n ∈ A, m ∣ n → m = n
+def Farhi.primes : Set ℕ :=
+{p | Nat.Prime p}
+def Farhi.w : ℝ → ℕ → ℝ :=
+fun h n => 1 / (↑n * (Real.log ↑n + h))
+def Farhi.F : ℝ → Set ℕ → ℝ :=
+fun h A => ∑' (n : ↑A), Farhi.w h ↑n
+def Farhi.piSum : ℝ → ℝ :=
+fun h => Farhi.F h Farhi.primes
+def Farhi.layer : ℕ → Set ℕ :=
+fun k => {n | ArithmeticFunction.cardFactors n = k}
+def Farhi.Pointwise : (ℕ → Set ℕ) → Set ℕ → Prop :=
+fun A B => ∀ (n : ℕ), ∀ᶠ (j : ℕ) in Filter.atTop, n ∈ A j ↔ n ∈ B
+def Farhi.distanceSum : ℝ → Set ℕ → ℝ :=
+fun h A => Farhi.F h (Farhi.primes \ A ∪ A \ Farhi.primes)
+def Farhi.stabilityValues : ℝ → Set ℝ :=
+fun h => {v | ∃ A, Farhi.Primitive A ∧ A ≠ Farhi.primes ∧ (Farhi.piSum h - Farhi.F h A) / Farhi.distanceSum h A = v}
+def Farhi.stability : ℝ → ℝ :=
+fun h => sInf (Farhi.stabilityValues h)
+def Farhi.Above : ℕ → Set ℕ → Prop :=
+fun X A => ∀ n ∈ A, X ≤ n
+def Farhi.TailSharp : ℕ → ℝ → Prop :=
+fun X h =>
+  (∀ (A : Set ℕ), Farhi.Primitive A → Farhi.Above X A → (Summable fun n => Farhi.w h ↑n) ∧ Farhi.F h A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.Above X A ∧ Farhi.F h A = y} 1
+structure Farhi.Root (t : ℝ) : Prop
+number of parameters: 1
+fields:
+  Farhi.Root.low : 0.78 < t
+  Farhi.Root.high : t < 0.90
+  Farhi.Root.eq : Farhi.piSum t = 1
+constructor:
+  Farhi.Root.mk {t : ℝ} (low : 0.78 < t) (high : t < 0.90) (eq : Farhi.piSum t = 1) : Farhi.Root t
+def Farhi.threshold : ℝ :=
+Classical.choose Farhi.crossing_enclosed
+Farhi.threshold_spec : Farhi.Root Farhi.threshold
+Farhi.threshold_unique {t : ℝ} (ht : 0 ≤ t) : Farhi.piSum t = 1 ↔ t = Farhi.threshold
+Farhi.sharp_erdos_sums {h : ℝ} (hh : 0 ≤ h) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → Summable fun n => Farhi.w h ↑n) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.F h A = y} (max (Farhi.piSum h) 1) ∧
+      (∀ (A : Set ℕ),
+          Farhi.Primitive A → (Farhi.F h A = max (Farhi.piSum h) 1 ↔ h ≤ Farhi.threshold ∧ A = Farhi.primes)) ∧
+        ((∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A) ↔ Farhi.threshold < h)
+Farhi.translated_erdos :
+  have P := {p | Nat.Prime p};
+  have good := fun A => (∀ n ∈ A, 2 ≤ n) ∧ ∀ m ∈ A, ∀ n ∈ A, m ∣ n → m = n;
+  have S := fun h A => ∑' (n : ↑A), 1 / (↑↑n * (Real.log ↑↑n + h));
+  ∃ t,
+    0.78 < t ∧
+      t < 0.90 ∧
+        S t P = 1 ∧
+          (∀ (u : ℝ), 0 ≤ u → (S u P = 1 ↔ u = t)) ∧
+            ∀ (h : ℝ),
+              0 ≤ h →
+                (∀ (A : Set ℕ), good A → Summable fun n => 1 / (↑↑n * (Real.log ↑↑n + h))) ∧
+                  IsLUB {y | ∃ A, good A ∧ S h A = y} (max (S h P) 1) ∧
+                    (∀ (A : Set ℕ), good A → (S h A = max (S h P) 1 ↔ h ≤ t ∧ A = P)) ∧
+                      ((∃ A, good A ∧ S h P < S h A) ↔ t < h)
+Farhi.farhi_interval : {h | 0 ≤ h ∧ ∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A} = Set.Ioi Farhi.threshold
+Farhi.no_maximizer {h : ℝ} (hh : Farhi.threshold < h) {A : Set ℕ} (ha : Farhi.Primitive A) :
+  ∃ B, Farhi.Primitive B ∧ Farhi.F h A < Farhi.F h B
+Farhi.farhi_conjecture_fails {h : ℝ} (hh : Farhi.threshold < h) (k : ℕ) (hk : 1 ≤ k) :
+  ∃ A, Farhi.Primitive A ∧ Farhi.F h (Farhi.layer k) < Farhi.F h A
+Farhi.layers_beat_primes {h : ℝ} (hh : Farhi.threshold < h) (K : ℕ) :
+  ∃ k, K < k ∧ Farhi.piSum h < Farhi.F h (Farhi.layer k)
+Farhi.above_layers {h : ℝ} (hh : 0.78 ≤ h) (j : ℕ) (hj : 2 ≤ j) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → (∀ n ∈ A, j ≤ ArithmeticFunction.cardFactors n) → Farhi.F h A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ (∀ n ∈ A, j ≤ ArithmeticFunction.cardFactors n) ∧ Farhi.F h A = y} 1
+Farhi.optimal_stability {t : ℝ} (ht : Farhi.Root t) :
+  ∃ h₀,
+    0.78 < h₀ ∧
+      h₀ < t ∧
+        ∀ h ∈ Set.Icc h₀ t,
+          IsGLB (Farhi.stabilityValues h) ((Farhi.piSum h - 1) / (Farhi.piSum h + 1)) ∧
+            ∀ (A : Set ℕ),
+              Farhi.Primitive A →
+                A ≠ Farhi.primes →
+                  (Farhi.piSum h - 1) / (Farhi.piSum h + 1) < (Farhi.piSum h - Farhi.F h A) / Farhi.distanceSum h A
+Farhi.sharp_stability :
+  (∀ h ∈ Set.Ico 0 Farhi.threshold, 0 < Farhi.stability h) ∧
+    (∃ h₀,
+        0.78 < h₀ ∧
+          h₀ < Farhi.threshold ∧
+            ∀ h ∈ Set.Icc h₀ Farhi.threshold,
+              Farhi.stability h = (Farhi.piSum h - 1) / (Farhi.piSum h + 1) ∧
+                Farhi.stability h ∉ Farhi.stabilityValues h) ∧
+      ∃ η,
+        0 < η ∧
+          ∀ (A : Set ℕ),
+            Farhi.Primitive A →
+              (2 ∈ A → η * Farhi.F Farhi.threshold (Farhi.primes \ A) ≤ 1 - Farhi.F Farhi.threshold A) ∧
+                (2 ∉ A → η * Farhi.F Farhi.threshold (Farhi.primes ∩ A) ≤ 1 - Farhi.F Farhi.threshold A)
+Farhi.Root.pointwise_below {h t : ℝ} {A : ℕ → Set ℕ} (ht : Farhi.Root t) (hh : 0 ≤ h) (hlt : h < t)
+  (ha : ∀ (j : ℕ), Farhi.Primitive (A j))
+  (hlim : Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (Farhi.piSum h))) :
+  Farhi.Pointwise A Farhi.primes
+Farhi.Root.pointwise_above {h t : ℝ} {A : ℕ → Set ℕ} (ht : Farhi.Root t) (hlt : t < h)
+  (ha : ∀ (j : ℕ), Farhi.Primitive (A j)) (hlim : Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds 1)) :
+  Farhi.Pointwise A ∅
+Farhi.pointwise_classification {h : ℝ} (hh : 0 ≤ h) (B : Set ℕ) :
+  (∃ A,
+      (∀ (j : ℕ), Farhi.Primitive (A j)) ∧
+        Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (max (Farhi.piSum h) 1)) ∧ Farhi.Pointwise A B) ↔
+    h ≤ Farhi.threshold ∧ B = Farhi.primes ∨ Farhi.threshold ≤ h ∧ B = ∅
+Farhi.extremizing_subsequence {h : ℝ} (hh : 0 ≤ h) {A : ℕ → Set ℕ} (ha : ∀ (j : ℕ), Farhi.Primitive (A j))
+  (hlim : Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (max (Farhi.piSum h) 1))) {φ : ℕ → ℕ}
+  (hφ : StrictMono φ) {B : Set ℕ} (hb : Farhi.Pointwise (A ∘ φ) B) :
+  h ≤ Farhi.threshold ∧ B = Farhi.primes ∨ Farhi.threshold ≤ h ∧ B = ∅
+Farhi.high_challenger_below {h c : ℝ} (hh : 0 ≤ h) (hc : c < 1) (X : ℕ) :
+  ∃ S, Farhi.Primitive ↑S ∧ (∀ n ∈ S, X ≤ n) ∧ c < ∑ n ∈ S, Farhi.w h n ∧ ∑ n ∈ S, Farhi.w h n < 1
+Farhi.exact_tail {X : ℕ} (hX : 993 ≤ X) {h : ℝ} (hh : -1e-2 ≤ h) : Farhi.TailSharp X h
+Farhi.ordinary_tail {X : ℕ} (hX : 1000 ≤ X) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → Farhi.Above X A → (Summable fun n => Farhi.w 0 ↑n) ∧ Farhi.F 0 A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.Above X A ∧ Farhi.F 0 A = y} 1
+Farhi.cubic_tail {C : ℝ} (hC : 0 ≤ C) {X : ℕ} (hX : 49 * (C + 20) ^ 3 ≤ Real.log ↑X) {h : ℝ} (hh : -C ≤ h) :
+  Farhi.TailSharp X h
+Farhi.every_fixed_shift (h : ℝ) : ∃ N, ∀ (X : ℕ), N ≤ X → Farhi.TailSharp X h
+Farhi.general_flow {B D : ℕ → ℝ → ℝ} (h : Farhi.Tails B D) :
+  ∃ v,
+    (∀ (S : Finset ℕ), Farhi.Primitive ↑S → ∑ n ∈ S, v n ≤ 1) ∧
+      ∀ (n : ℕ),
+        2 ≤ n →
+          have e := n.factorization 2;
+          have l := Real.log ↑n - ↑e * Real.log 2;
+          ∀ (I : ℝ),
+            Farhi.Transform.Integral
+                (fun t =>
+                  Farhi.Transform.decay l t * Farhi.V (Farhi.Transform.x t) * (D e t + l * (B e t - B (e + 1) t / 2)))
+                I →
+              I ≤ ↑n * v n
+Farhi.Cutoff.row_bound {e : ℕ} (he : e ≤ 10) {l : ℝ} (hl : 0 ≤ l) (hlo : 6.9 - 0.694 * ↑e ≤ l) :
+  20 * 50000 <
+    (l + 0.693 * ↑e - 1e-2) * Farhi.Cutoff.value (Farhi.Cutoff.terms (Farhi.Cutoff.c e) (Farhi.Cutoff.c (e + 1))) l
+Farhi.fixed_challenger : ∃ A, Farhi.Primitive A ∧ ∀ᶠ (h : ℝ) in Filter.atTop, Farhi.piSum h < Farhi.F h A
+Farhi.qualitative_transition : ∃ c, ∀ (h : ℝ), 0 ≤ h → (Farhi.BeatsPrimes h ↔ c < h)
+'Farhi.threshold_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.threshold_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.sharp_erdos_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.translated_erdos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.farhi_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.no_maximizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.farhi_conjecture_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.layers_beat_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.above_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.optimal_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.sharp_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Root.pointwise_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Root.pointwise_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.pointwise_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.extremizing_subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.high_challenger_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.exact_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.ordinary_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.cubic_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.every_fixed_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.general_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Cutoff.row_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.fixed_challenger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.qualitative_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Farhi.AuditCore
+PASS Farhi.AuditCore axiom audit (5 declarations)
+def Farhi.Primitive : Set ℕ → Prop :=
+fun A => (∀ n ∈ A, 2 ≤ n) ∧ ∀ m ∈ A, ∀ n ∈ A, m ∣ n → m = n
+def Farhi.primes : Set ℕ :=
+{p | Nat.Prime p}
+def Farhi.w : ℝ → ℕ → ℝ :=
+fun h n => 1 / (↑n * (Real.log ↑n + h))
+def Farhi.F : ℝ → Set ℕ → ℝ :=
+fun h A => ∑' (n : ↑A), Farhi.w h ↑n
+def Farhi.piSum : ℝ → ℝ :=
+fun h => Farhi.F h Farhi.primes
+def Farhi.threshold : ℝ :=
+Classical.choose Farhi.crossing_enclosed
+structure Farhi.Root (t : ℝ) : Prop
+number of parameters: 1
+fields:
+  Farhi.Root.low : 0.78 < t
+  Farhi.Root.high : t < 0.90
+  Farhi.Root.eq : Farhi.piSum t = 1
+constructor:
+  Farhi.Root.mk {t : ℝ} (low : 0.78 < t) (high : t < 0.90) (eq : Farhi.piSum t = 1) : Farhi.Root t
+Farhi.threshold_spec : Farhi.Root Farhi.threshold
+Farhi.threshold_unique {t : ℝ} (ht : 0 ≤ t) : Farhi.piSum t = 1 ↔ t = Farhi.threshold
+Farhi.sharp_erdos_sums {h : ℝ} (hh : 0 ≤ h) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → Summable fun n => Farhi.w h ↑n) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.F h A = y} (max (Farhi.piSum h) 1) ∧
+      (∀ (A : Set ℕ),
+          Farhi.Primitive A → (Farhi.F h A = max (Farhi.piSum h) 1 ↔ h ≤ Farhi.threshold ∧ A = Farhi.primes)) ∧
+        ((∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A) ↔ Farhi.threshold < h)
+Farhi.farhi_interval : {h | 0 ≤ h ∧ ∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A} = Set.Ioi Farhi.threshold
+Farhi.no_maximizer {h : ℝ} (hh : Farhi.threshold < h) {A : Set ℕ} (ha : Farhi.Primitive A) :
+  ∃ B, Farhi.Primitive B ∧ Farhi.F h A < Farhi.F h B
+'Farhi.threshold_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.threshold_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.sharp_erdos_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.farhi_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.no_maximizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS

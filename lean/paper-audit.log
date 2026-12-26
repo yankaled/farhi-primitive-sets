@@ -1,0 +1,495 @@
+def Farhi.Paper.Chain.μ : MeasureTheory.Measure ℝ :=
+MeasureTheory.volume.restrict (Set.Ioc 0 1)
+structure Farhi.Paper.Chain.Model (C : ℕ → ℝ → ℕ) (t : ℝ) : Prop
+number of parameters: 2
+fields:
+  Farhi.Paper.Chain.Model.meas : ∀ (k : ℕ), Measurable (C k)
+  Farhi.Paper.Chain.Model.sat : ∀ (x : ℝ), C 0 x = 1 ∧ ∀ (k : ℕ), Farhi.Paper.Chain.legal (C k x) (C (k + 1) x)
+  Farhi.Paper.Chain.Model.prime : ∀ (p : ℕ), Nat.Prime p → Farhi.Paper.Chain.μ.real (C 1 ⁻¹' {p}) = Farhi.w t p
+  Farhi.Paper.Chain.Model.comp : ∀ (n : ℕ),
+      2 ≤ n → ¬Nat.Prime n → Farhi.w t n < Farhi.Paper.Chain.μ.real (Farhi.Paper.Chain.hits C n)
+constructor:
+  Farhi.Paper.Chain.Model.mk {C : ℕ → ℝ → ℕ} {t : ℝ} (meas : ∀ (k : ℕ), Measurable (C k))
+    (sat : ∀ (x : ℝ), C 0 x = 1 ∧ ∀ (k : ℕ), Farhi.Paper.Chain.legal (C k x) (C (k + 1) x))
+    (prime : ∀ (p : ℕ), Nat.Prime p → Farhi.Paper.Chain.μ.real (C 1 ⁻¹' {p}) = Farhi.w t p)
+    (comp : ∀ (n : ℕ), 2 ≤ n → ¬Nat.Prime n → Farhi.w t n < Farhi.Paper.Chain.μ.real (Farhi.Paper.Chain.hits C n)) :
+    Farhi.Paper.Chain.Model C t
+structure Farhi.Paper.Laws (T : Farhi.Paper.Law) (δ : ℝ) : Prop
+number of parameters: 2
+fields:
+  Farhi.Paper.Laws.pos : 0 < δ
+  Farhi.Paper.Laws.one : ∀ (p : ℕ), Nat.Prime p → ∀ t ∈ Set.Ioc 0 δ, T p 0 t = 1
+  Farhi.Paper.Laws.nn : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 ≤ T p j t
+  Farhi.Paper.Laws.strict : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 < Farhi.Paper.cell T p j t
+  Farhi.Paper.Laws.anti : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), AntitoneOn (T p j) (Set.Ioc 0 δ)
+  Farhi.Paper.Laws.ac : ∀ (p : ℕ),
+      Nat.Prime p → ∀ (j : ℕ), ∀ a ∈ Set.Ioc 0 δ, AbsolutelyContinuousOnInterval (T p j) a δ
+constructor:
+  Farhi.Paper.Laws.mk {T : Farhi.Paper.Law} {δ : ℝ} (pos : 0 < δ)
+    (one : ∀ (p : ℕ), Nat.Prime p → ∀ t ∈ Set.Ioc 0 δ, T p 0 t = 1)
+    (nn : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 ≤ T p j t)
+    (strict : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 < Farhi.Paper.cell T p j t)
+    (anti : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), AntitoneOn (T p j) (Set.Ioc 0 δ))
+    (ac : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ a ∈ Set.Ioc 0 δ, AbsolutelyContinuousOnInterval (T p j) a δ) :
+    Farhi.Paper.Laws T δ
+def Farhi.Paper.FluxLimit : Farhi.Paper.Law → ℝ → (ℕ → ℝ → ℝ) → Prop :=
+fun T δ J =>
+  ∀ (n : ℕ),
+    2 ≤ n →
+      ∀ᵐ (t : ℝ), t ∈ Set.Ioo 0 δ → Filter.Tendsto (fun N => Farhi.Paper.approx T N n t) Filter.atTop (nhds (J n t))
+def Farhi.Paper.Binary.F : ℝ → ℝ :=
+fun x => ∫ (u : ℝ) in Set.Ioi 1, Real.exp (-x * u) / u ^ 2
+def Farhi.Paper.Binary.E : ℝ → ℝ :=
+fun x => ∫ (u : ℝ) in Set.Ioi x, Real.exp (-u) / u
+def Farhi.Paper.Binary.G : ℝ → ℝ → ℝ :=
+fun e H => (e + 2 * H) * Real.log (e + 2 * H) - e * Real.log e - 2 * H * Real.log (2 * H)
+def Farhi.Paper.Binary.adjusted : ℝ → ℝ → ℝ → ℝ :=
+fun α e H => Farhi.Paper.Binary.G e H - α * (Farhi.Paper.Binary.g (H + e / 2) - Farhi.Paper.Binary.g H)
+def Farhi.Paper.Binary.B : ℝ → ℕ → ℝ → ℝ :=
+fun α e t =>
+  have x := Farhi.Paper.b * ↑e * t;
+  Farhi.Paper.Binary.F x +
+    Farhi.Paper.b * t * Real.exp (-x) * max (Farhi.Paper.Binary.adjusted α (↑e) (Farhi.Paper.Odd.H t)) 0
+def Farhi.Paper.Odd.d : ℝ → ℕ → ℝ → ℝ :=
+fun p h H => max (↑h * Farhi.Paper.Odd.δ p - Farhi.Paper.Odd.a p h H) 0
+def Farhi.Paper.Odd.tail : ℝ → ℕ → ℝ → ℝ :=
+fun p h t => Farhi.Paper.Odd.r p t ^ h * (1 - t * Farhi.Paper.Odd.d p h (Farhi.Paper.Odd.H t))
+def Farhi.Paper.Jlaw : Farhi.Paper.Law → ℕ → ℝ → ℝ :=
+fun T n t => (∏' (p : ℕ), Farhi.Paper.prob T n t p) * ∑' (p : ℕ), Farhi.Paper.velocity T n t p
+def Farhi.Paper.actual : ℝ → ℕ → ℝ → ℝ :=
+fun α => Farhi.Paper.Jlaw (Farhi.Paper.combine (Farhi.Paper.Binary.B α))
+def Farhi.Paper.b : ℝ :=
+Real.log 2
+def Farhi.Paper.γ : ℝ :=
+Real.eulerMascheroniConstant
+def Farhi.Paper.So : ℝ :=
+∑' (p : Farhi.Paper.OddPrime), Farhi.Paper.term p
+def Farhi.Paper.Cstar : ℝ :=
+-2 * Farhi.Paper.κ + 2 * Farhi.Paper.So - 3 * Farhi.Paper.b - 2 * Farhi.Paper.b * Real.log (2 * Farhi.Paper.b)
+def Farhi.Paper.betaStar : ℝ :=
+Farhi.Paper.beta0 + 2 * Farhi.Paper.So
+def Farhi.Paper.shift : ℝ :=
+2 * Farhi.Paper.b * (1 - Farhi.Paper.γ)
+def Farhi.Paper.L : ℕ → ℝ :=
+fun n => Real.log ↑n
+def Farhi.Paper.Y : ℕ → ℝ :=
+fun n => Real.log (Farhi.Paper.L n)
+def Farhi.Paper.W : ℝ → ℝ → ℕ → ℝ :=
+fun C D n => 1 / (↑n * Farhi.Paper.L n) + Farhi.Paper.coeff C D n / (↑n * Farhi.Paper.L n ^ 2)
+def Farhi.Paper.value : (ℕ → ℝ) → Set ℕ → ℝ :=
+fun f A => ∑' (n : ↑A), f ↑n
+def Farhi.Paper.strictTail : (ℕ → ℝ) → ℕ → Prop :=
+fun f X => ∀ (A : Set ℕ), Farhi.Primitive A → Farhi.Above X A → Farhi.Paper.converges f A ∧ Farhi.Paper.value f A < 1
+def Farhi.Paper.sharpTail : (ℕ → ℝ) → ℕ → Prop :=
+fun f X =>
+  Farhi.Paper.strictTail f X ∧ IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.Above X A ∧ Farhi.Paper.value f A = y} 1
+def Farhi.Paper.test : ℝ → ℝ → ℝ → ℝ → ℕ → ℝ :=
+fun r β d K n =>
+  (∫ (t : ℝ) in Set.Ioo 0 r,
+      Real.exp (-Farhi.Paper.L n * t) *
+        (1 +
+          t *
+            (2 * Farhi.Paper.b * (Farhi.Paper.Odd.H t - Real.log (Farhi.Paper.Odd.H t)) + β +
+              (d * Real.log (Farhi.Paper.Odd.H t) - K) / Farhi.Paper.Odd.H t))) /
+    ↑n
+def Farhi.Paper.normalized : (ℕ → ℝ) → ℕ → ℝ :=
+fun u n => (u n - 1 / (↑n * Farhi.Paper.L n)) * (↑n * Farhi.Paper.L n ^ 2)
+def Farhi.Paper.profile : ℝ → ℝ → ℕ → ℝ → ℝ :=
+fun α K n t =>
+  have H := Farhi.Paper.Odd.H t;
+  Real.exp (-Farhi.Paper.L n * t) *
+      (1 +
+        t *
+          (2 * Farhi.Paper.b * (H - Real.log H) + Farhi.Paper.betaStar + 2 * Farhi.Paper.b * α * (Real.log H / H) -
+            K / H ^ 2)) /
+    ↑n
+def Farhi.Paper.truncated : ℝ → ℝ → ℝ → ℕ → ℝ → ℝ :=
+fun α K σ n t => if Farhi.Paper.L n ≤ Real.exp (σ * Farhi.Paper.Odd.H t) then Farhi.Paper.profile α K n t else 0
+def Farhi.Paper.LocalEstimate : ℝ → ℝ → ℝ → ℝ → Prop :=
+fun α K σ δ =>
+  ∀ (n : ℕ),
+    2 ≤ n →
+      ∀ᵐ (t : ℝ),
+        t ∈ Set.Ioo 0 δ →
+          Farhi.Paper.L n ≤ Real.exp (σ * Farhi.Paper.Odd.H t) → Farhi.Paper.profile α K n t ≤ Farhi.Paper.actual α n t
+def Farhi.Paper.ScalarEstimate : ℝ → ℝ → ℝ → ℝ → Prop :=
+fun α K σ δ =>
+  Filter.Tendsto
+    (fun n =>
+      Farhi.Paper.Y n *
+        (Farhi.Paper.normalized (Farhi.Paper.integralMass (Farhi.Paper.truncated α K σ) δ) n -
+          Farhi.Paper.coeff Farhi.Paper.Cstar (2 * Farhi.Paper.b * α) n))
+    Filter.atTop (nhds Farhi.Paper.shift)
+def Farhi.Paper.UpperInput : ℝ → Prop :=
+fun α =>
+  ∃ K σ δ,
+    0 ≤ K ∧
+      1 < σ ∧ 0 < δ ∧ δ ≤ Real.exp (-10000) ∧ Farhi.Paper.LocalEstimate α K σ δ ∧ Farhi.Paper.ScalarEstimate α K σ δ
+def Farhi.Paper.AbelInput : ℝ → Prop :=
+fun β =>
+  ∃ r,
+    0 < r ∧
+      r < 1 ∧
+        Filter.Tendsto
+            (fun n =>
+              Farhi.Paper.normalized (Farhi.Paper.test r β 0 0) n -
+                2 * Farhi.Paper.b * (Farhi.Paper.Y n - Real.log (Farhi.Paper.Y n)))
+            Filter.atTop (nhds (β - Farhi.Paper.shift)) ∧
+          Filter.Tendsto
+            (fun z => (2 - z) ^ 2 * Farhi.Paper.abelSum (Farhi.Paper.sequence (Farhi.Paper.test r β 0 0)) z)
+            (nhdsWithin 2 (Set.Iio 2)) (nhds (2 * Farhi.Paper.P2 * (β - Farhi.Paper.betaStar)))
+def Farhi.Paper.Remainders : ℝ → ℝ → Prop :=
+fun r K =>
+  ∃ M,
+    0 ≤ M ∧
+      ∀ᶠ (z : ℝ) in nhdsWithin 2 (Set.Iio 2),
+        |(2 - z) * Farhi.Paper.baseSeries r z -
+                Farhi.Paper.P2 *
+                  (-4 * Farhi.Paper.b * Farhi.Paper.R z ^ 2 +
+                    4 * Farhi.Paper.b * Farhi.Paper.R z * Real.log (Farhi.Paper.R z))| ≤
+            M * Farhi.Paper.R z ∧
+          |(2 - z) * (Farhi.Paper.finalSeries r K z - Farhi.Paper.baseSeries r z) -
+                Farhi.Paper.P2 * (4 * Farhi.Paper.b * Farhi.Paper.R z ^ 2)| ≤
+            M * Farhi.Paper.R z
+def Farhi.Paper.BoundaryInput : Prop :=
+∃ r K,
+  0 < r ∧
+    r < 1 ∧
+      Farhi.Paper.shift < K ∧
+        Filter.Tendsto
+            (fun n =>
+              Farhi.Paper.Y n *
+                (Farhi.Paper.normalized (Farhi.Paper.test r Farhi.Paper.betaStar (4 * Farhi.Paper.b) K) n -
+                  Farhi.Paper.coeff Farhi.Paper.Cstar (4 * Farhi.Paper.b) n))
+            Filter.atTop (nhds (Farhi.Paper.shift - K)) ∧
+          Farhi.Paper.Remainders r K
+def Farhi.Paper.P : ℝ → ℝ :=
+fun z => (1 / 2) ^ z * ∏' (p : Farhi.Paper.OddPrime), Farhi.Paper.factor z p
+def Farhi.Paper.P2 : ℝ :=
+Farhi.Paper.P 2
+def Farhi.Paper.Layers.coef : ℕ → ℝ → ℝ :=
+fun k a => Real.exp (-a * Farhi.Paper.b) * Farhi.Paper.Layers.c k a
+def Farhi.Paper.Layers.jetPlain : ℝ → ℕ → ℝ :=
+fun s k =>
+  -Farhi.Paper.b / 4 * (↑k + 1) * (↑k + 2) +
+        (Farhi.Paper.b / 2 + Farhi.Paper.b * Real.log (2 * Farhi.Paper.b) + Farhi.Paper.Xi2 / 2 + Farhi.Paper.b * s) *
+          (↑k + 1) +
+      4 * Farhi.Paper.b * deriv (Farhi.Paper.Layers.coef k) 2 -
+    2 * Farhi.Paper.b * deriv (deriv (Farhi.Paper.Layers.coef k)) 1
+def Farhi.Paper.Layers.jetWeight : ℝ → ℕ → ℝ :=
+fun C k => (C - Farhi.Paper.Cstar) / 2 * (↑k + 1) - 4 * Farhi.Paper.b * deriv (deriv (Farhi.Paper.Layers.coef k)) 1
+def Farhi.Paper.TransferInput : Prop :=
+(fun k =>
+      Farhi.Paper.Layers.normalPlain Farhi.Paper.P2 k -
+        Farhi.Paper.Layers.jetPlain (deriv Farhi.Paper.P 2 / Farhi.Paper.P2) k) =O[Filter.atTop]
+    Farhi.Paper.Layers.logk ∧
+  ∀ (C : ℝ),
+    (fun k => Farhi.Paper.Layers.normalWeight Farhi.Paper.P2 C k - Farhi.Paper.Layers.jetWeight C k) =O[Filter.atTop]
+      Farhi.Paper.Layers.loglogScale
+def Farhi.Paper.Theorem2 : Prop :=
+(∀ᶠ (X : ℕ) in Filter.atTop, Farhi.Paper.strictTail (Farhi.Paper.W Farhi.Paper.Cstar 0) X) ∧
+  ∀ C > Farhi.Paper.Cstar, ∀ (N : ℕ), ∃ k ≥ N, 1 < Farhi.Paper.value (Farhi.Paper.W C 0) (Farhi.layer k)
+def Farhi.Paper.WeightedCorollary3 : Prop :=
+∀ C ≤ Farhi.Paper.Cstar, ∀ᶠ (X : ℕ) in Filter.atTop, Farhi.Paper.sharpTail (Farhi.Paper.W C 0) X
+def Farhi.Paper.Theorem14 : Prop :=
+(∀ (C : ℝ),
+    (fun k =>
+        2 ^ k / Farhi.Paper.P2 * (Farhi.Paper.value (Farhi.Paper.W C 0) (Farhi.layer k) - 1) -
+          ((C - Farhi.Paper.Cstar) / 2 * ↑k - 2 * Farhi.Paper.b * Real.log ↑k ^ 2)) =O[Filter.atTop]
+      fun k => Real.log ↑k * Real.log (Real.log ↑k)) ∧
+  (fun k =>
+      2 ^ k / Farhi.Paper.P2 * (Farhi.F 0 (Farhi.layer k) - 1) -
+        (-Farhi.Paper.b / 4 * ↑k ^ 2 + Farhi.Paper.b * ↑k * Real.log ↑k +
+            (Farhi.Paper.b * (Real.log Farhi.Paper.b + Farhi.Paper.γ - 5 / 4 + deriv Farhi.Paper.P 2 / Farhi.Paper.P2) +
+                Farhi.Paper.Xi2 / 2) *
+              ↑k -
+          Farhi.Paper.b * Real.log ↑k ^ 2)) =O[Filter.atTop]
+    fun k => Real.log ↑k
+def Farhi.Paper.Theorem15 : Prop :=
+∀ (D : ℝ), (∃ X, Farhi.Paper.strictTail (Farhi.Paper.W Farhi.Paper.Cstar D) X) ↔ D < 4 * Farhi.Paper.b
+Farhi.Paper.Chain.proposition_chain :
+  ∃ C,
+    (∀ (k : ℕ), Measurable (C k)) ∧
+      (∀ (x : ℝ), C 0 x = 1 ∧ ∀ (k : ℕ), ∃ p, Nat.Prime p ∧ C (k + 1) x = C k x * p) ∧
+        (∀ (p : ℕ), Nat.Prime p → Farhi.Paper.Chain.μ.real (C 1 ⁻¹' {p}) = Farhi.w Farhi.threshold p) ∧
+          (∀ (n : ℕ), 2 ≤ n → ¬Nat.Prime n → Farhi.w 0.78 n < Farhi.Paper.Chain.μ.real {x | ∃ k, C k x = n}) ∧
+            ∀ (p q : ℕ), Nat.Prime p → Nat.Prime q → 0 < Farhi.Paper.Chain.μ.real (C 1 ⁻¹' {p} ∩ C 2 ⁻¹' {p * q})
+Farhi.Paper.Chain.translated_via_chain {h : ℝ} (hh : 0 ≤ h) : Farhi.Sharp Farhi.threshold h
+Farhi.Paper.lemma9 {T : Farhi.Paper.Law} {δ : ℝ} {J : ℕ → ℝ → ℝ} (h : Farhi.Paper.Laws T δ)
+  (lim : Farhi.Paper.FluxLimit T δ J) {A : Set ℕ} (ha : Farhi.Primitive A) :
+  (∀ n ∈ A, MeasureTheory.IntegrableOn (J n) (Set.Ioo 0 δ) MeasureTheory.volume) ∧
+    (Summable fun n => ∫ (t : ℝ) in Set.Ioo 0 δ, J (↑n) t) ∧ ∑' (n : ↑A), ∫ (t : ℝ) in Set.Ioo 0 δ, J (↑n) t ≤ 1
+Farhi.Paper.positive_product {δ : ℝ} {B : ℕ → ℝ → ℝ} (hl : Farhi.Paper.Laws (Farhi.Paper.combine B) δ)
+  (hd : δ ≤ Real.exp (-1000)) {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : t ∈ Set.Ioc 0 δ) :
+  0 < ∏' (p : ℕ), Farhi.Paper.prob (Farhi.Paper.combine B) n t p
+Farhi.Paper.Binary.binary_law {α δ : ℝ} (ha : 0 ≤ α) (ha' : α ≤ 2) (hd : δ ≤ Real.exp (-10000)) :
+  Farhi.Paper.Two (Farhi.Paper.Binary.B α) δ
+Farhi.Paper.actual_exit {δ α : ℝ} (ha : 0 ≤ α) (ha' : α ≤ 2) (h0 : 0 < δ) (hd : δ ≤ Real.exp (-10000)) {A : Set ℕ}
+  (hA : Farhi.Primitive A) :
+  ∑' (n : ↑A), ∫ (t : ℝ) in Set.Ioo 0 δ, Farhi.Paper.Jlaw (Farhi.Paper.combine (Farhi.Paper.Binary.B α)) (↑n) t ≤ 1
+Farhi.Paper.Binary.F_equation {x : ℝ} (hx : 0 < x) :
+  Farhi.Paper.Binary.F x - x * deriv Farhi.Paper.Binary.F x = Real.exp (-x)
+Farhi.Paper.Binary.E_lower {x : ℝ} (hx : 0 < x) : -Farhi.Paper.γ - Real.log x ≤ Real.exp x * Farhi.Paper.Binary.E x
+Farhi.Paper.Binary.cancellation {α e H : ℝ} (he : 0 ≤ e) (hH : 3 ≤ H) (hα : 0 ≤ α) :
+  -2 * Real.log (2 * H) + α * (2 * Real.log H / H) ≤
+    deriv (Farhi.Paper.Binary.adjusted α (e + 1)) H -
+        2 * (Farhi.Paper.Binary.adjusted α (e + 1) H - Farhi.Paper.Binary.adjusted α e H) -
+      2 * ∫ (u : ℝ) in e..e + 1, Real.log u
+Farhi.Paper.moment_zero : ∫ (u : ℝ) in Set.Ioi 0, Real.log u * Real.exp (-u) = -Farhi.Paper.γ
+Farhi.Paper.moment_one : ∫ (u : ℝ) in Set.Ioi 0, u * (Real.log u * Real.exp (-u)) = 1 - Farhi.Paper.γ
+Farhi.Paper.Odd.rec_all {H p : ℝ} (hp : 3 ≤ p) (hg : p = 3 ∨ 5 ≤ p) (hH : 100 ≤ H) (h : ℕ) :
+  2 * Real.log p / ((p - 1) * (p - 2)) - 4 * Real.log p / (p ^ 2 * H ^ 3) ≤
+    (↑(min h (Farhi.Paper.Odd.M H)) * Real.log p - p * Farhi.Paper.Odd.d p h H + 2 * Farhi.Paper.Odd.d p (h + 1) H -
+        Farhi.Paper.Odd.dot p (h + 1) H) /
+      (p - 1)
+Farhi.Paper.Odd.gain {H : ℝ} (n : ℕ) (hH : 100 ≤ H) :
+  2 * Farhi.Paper.So - 4 / H ^ 3 * Farhi.Paper.So ≤
+    ∑' (p : Farhi.Paper.OddPrime), Farhi.Paper.Odd.V n H p - ∑' (p : Farhi.Paper.OddPrime), Farhi.Paper.Odd.A n H p
+Farhi.Paper.Odd.excess {p t : ℝ} (hp : 3 ≤ p) (ht : 0 < t) (ht' : t ≤ Real.exp (-1000)) (h : ℕ) :
+  Farhi.Paper.Odd.out p (h + 1) t / Farhi.Paper.Odd.q p h t -
+      Farhi.Paper.Odd.r p t * Real.log p / (1 - Farhi.Paper.Odd.r p t) =
+    Farhi.Paper.Odd.r p t / ((1 - Farhi.Paper.Odd.r p t) * Farhi.Paper.Odd.cp p h t) *
+      (↑h * Real.log p + Farhi.Paper.Odd.d p (h + 1) (Farhi.Paper.Odd.H t) -
+          Farhi.Paper.Odd.dot p (h + 1) (Farhi.Paper.Odd.H t) -
+        t * Real.log p * ((↑h + 1) * Farhi.Paper.Odd.d p (h + 1) (Farhi.Paper.Odd.H t) - Farhi.Paper.Odd.αp p h t))
+Farhi.Paper.law_limit (B : ℕ → ℝ → ℝ) {δ : ℝ} (hδ : δ ≤ Real.exp (-1000)) :
+  Farhi.Paper.FluxLimit (Farhi.Paper.combine B) δ (Farhi.Paper.Jlaw (Farhi.Paper.combine B))
+Farhi.Paper.W_summable (C D : ℝ) {A : Set ℕ} (ha : Farhi.Primitive A) : Farhi.Paper.converges (Farhi.Paper.W C D) A
+Farhi.Paper.integrated {α K σ δ : ℝ} (ha : 0 ≤ α) (ha' : α ≤ 2) (h0 : 0 < δ) (hd : δ ≤ Real.exp (-10000))
+  (he : Farhi.Paper.LocalEstimate α K σ δ) {n : ℕ} (hn : 2 ≤ n) :
+  Farhi.Paper.integralMass (Farhi.Paper.truncated α K σ) δ n ≤ Farhi.Paper.integralMass (Farhi.Paper.actual α) δ n
+Farhi.Paper.upper_reduction {α C D : ℝ} (ha : 0 ≤ α) (ha' : α ≤ 2) (hi : Farhi.Paper.UpperInput α)
+  (hc : C ≤ Farhi.Paper.Cstar) (hd : D ≤ 2 * Farhi.Paper.b * α) :
+  ∀ᶠ (X : ℕ) in Filter.atTop, Farhi.Paper.sharpTail (Farhi.Paper.W C D) X
+Farhi.Paper.abel_obstruction {s : ℕ → ℝ}
+  (hu : Filter.Tendsto (Farhi.Paper.abelSum s) (nhdsWithin 2 (Set.Iio 2)) Filter.atTop) (K : ℕ) : ∃ k ≥ K, 1 < s k
+Farhi.Paper.last_cancellation {r K : ℝ} (hs : Farhi.Paper.Remainders r K) :
+  Filter.Tendsto (Farhi.Paper.finalSeries r K) (nhdsWithin 2 (Set.Iio 2)) Filter.atTop
+Farhi.Paper.Layers.log_over_square (k : ℕ) :
+  -deriv (Farhi.Paper.Layers.coef k) 2 = (↑k + 1) / 4 * (Farhi.Paper.b + 1 - Farhi.Paper.Layers.H (k + 1))
+Farhi.Paper.Layers.square_log_over_linear (k : ℕ) :
+  deriv (deriv (Farhi.Paper.Layers.coef k)) 1 =
+    1 / 2 * ((Farhi.Paper.b - Farhi.Paper.Layers.H k) ^ 2 - Farhi.Paper.Layers.H2 k)
+Farhi.Paper.Layers.layers_of_transfer {P s : ℝ}
+  (h₀ :
+    (fun k => Farhi.Paper.Layers.normalPlain P k - Farhi.Paper.Layers.jetPlain s k) =O[Filter.atTop]
+      Farhi.Paper.Layers.logk)
+  (h₁ :
+    ∀ (C : ℝ),
+      (fun k => Farhi.Paper.Layers.normalWeight P C k - Farhi.Paper.Layers.jetWeight C k) =O[Filter.atTop]
+        Farhi.Paper.Layers.loglogScale) :
+  (fun k => Farhi.Paper.Layers.normalPlain P k - Farhi.Paper.Layers.plain s k) =O[Filter.atTop]
+      Farhi.Paper.Layers.logk ∧
+    ∀ (C : ℝ),
+      (fun k => Farhi.Paper.Layers.normalWeight P C k - Farhi.Paper.Layers.weighted C k) =O[Filter.atTop]
+        Farhi.Paper.Layers.loglogScale
+Farhi.Paper.claim2 (hu : Farhi.Paper.UpperInput 0) (hl : ∀ β > Farhi.Paper.betaStar, Farhi.Paper.AbelInput β) :
+  Farhi.Paper.Theorem2 ∧ Farhi.Paper.WeightedCorollary3
+Farhi.Paper.claim14 (ht : Farhi.Paper.TransferInput) : Farhi.Paper.Theorem14
+Farhi.Paper.claim15 (hu : ∀ (α : ℝ), 0 < α → α < 2 → Farhi.Paper.UpperInput α) (hl : Farhi.Paper.BoundaryInput) :
+  Farhi.Paper.Theorem15
+Farhi.Paper.finite_witness {C D : ℝ} (h : Farhi.Paper.Violations (Farhi.Paper.W C D)) (X : ℕ) :
+  ∃ k S, ↑S ⊆ Farhi.layer k ∧ Farhi.Primitive ↑S ∧ Farhi.Above X ↑S ∧ 1 < ∑ n ∈ S, Farhi.Paper.W C D n
+Farhi.V_le_inv {t : ℝ} (ht : 0 < t) : Farhi.V (Real.exp (-t)) ≤ 1 / Farhi.oddZ t
+Farhi.inv_le_U {t : ℝ} (ht : 0 < t) : 1 / Farhi.oddZ t ≤ Farhi.U (Real.exp (-t))
+Farhi.Transform.even {s r : ℝ} (hs : 2 ≤ s) (hr : 1 ≤ r) (hrs : r ≤ s) :
+  1 / (s - 0.31 * r + 0.78) < Farhi.Transform.A s + r * Farhi.Transform.B (s + 1) / 2
+Farhi.Transform.odd {s : ℝ} (hs : 2 ≤ s) :
+  1 / (s + 0.78) < Farhi.Transform.A s + 2 / 3 * Real.exp (-s / 2) * Farhi.Transform.A (3 * s / 2)
+Farhi.Transform.possible {s : ℝ} (hs : 1 ≤ s) : 1 / (s + 0.78) < Farhi.Transform.P s
+Farhi.Transform.forced {s : ℝ} (hs : 1 ≤ s) : Farhi.Transform.G s < 1 / (s + 0.90)
+'Farhi.Paper.abel_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.pole_diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.divisibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.root_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.root_divides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.upper_at_or_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.upper_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.sharp_of_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.translated_via_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.B_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.B_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.B_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.binary_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.exit_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.F_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.F_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.F_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.B_ac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.R_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.last_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.claim2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.claim14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.claim15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.finite_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.E_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.G_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.log_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.G_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.G_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.main_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.next_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.shift_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.b_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.abel_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.p3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.term_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.So_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.majorants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.law_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.adjusted_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.decreasing_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.derivative_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.bad_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.correction_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.edge_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.edge_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.mass_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.exit_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.integrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.upper_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.P_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.at_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.extra_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.euler_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.constant_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.weighted_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.plain_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.weight_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.layers_of_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.E_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.E_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.log_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.tail_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.E_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.e_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.E_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.E_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.F_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.F_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.F_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.F_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.flux_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.product_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.Hstep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.H2step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.h2_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.cstep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.c1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.c2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.c3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.dc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.c0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.dc1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.dc2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.ddc1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.hc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ae_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.integrate_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.flux_of_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.de' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.dcoef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.log_over_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Layers.square_log_over_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.r_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.cell_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.cp_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.zero_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.norm_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.norm_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.transfer_violations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.supercritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.boundary_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.rules_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.total_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.total_ac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.gamma_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.moment_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.moment_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.B_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.G_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.correction_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.correction_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.fixed_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.fixed_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.largeH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.B_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.δpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.apos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.cap_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.vanishes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.step_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.Hbound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.d_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.out_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.a_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_ac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.tail_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.next_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.av_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.av_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.cell_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.real_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.lemma9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.positive_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.actual_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.rec_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Odd.rec_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.supports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.supplies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.integral_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.upper_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.GH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.log_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.base_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.gderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.gstep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.adjusted_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Binary.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.visit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.cost_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Chain.proposition_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.weight_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.L_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Y_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.coeff_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.W_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.W_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.sharp_of_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.layers_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.V_le_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.inv_le_U' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Transform.even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Transform.odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Transform.possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Transform.forced' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,8 @@
+'Farhi.Paper.ViaLayers.next_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.endpoint_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.all_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.lower_from_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.corollary3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.plain_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]

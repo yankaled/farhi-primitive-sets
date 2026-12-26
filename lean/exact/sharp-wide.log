@@ -1,0 +1,34 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+'Farhi.Paper.Disk.F_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.numerator_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.cont_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.real_leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.real_atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.real_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.real_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.real_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.real_reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.real_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.odd_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.all_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.sum_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.dirichlet_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.series_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.part_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.initial_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.head' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.disk_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.continuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.lemma13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]

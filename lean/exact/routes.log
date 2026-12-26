@@ -1,0 +1,62 @@
+PASS Farhi.Jumps.proposition4 uses [Farhi.Jumps.good_ae,
+ Farhi.Jumps.jump_density,
+ Farhi.Jumps.entrance,
+ Farhi.Jumps.Jensen.average,
+ Farhi.Jumps.first_law,
+ Farhi.Jumps.positive_pairs]. No dependency in Farhi.Paper.Chain.
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.Paper.ViaLayers.theorem1 uses [Farhi.Jumps.proposition4,
+ Farhi.Jumps.Argument.cut,
+ Farhi.Paper.ViaLayers.shifted_limit,
+ Farhi.Paper.ViaLayers.two_pow,
+ Farhi.Paper.Final.theorem14]. No dependency in Farhi.Paper.Chain.
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.Jumps.Stable.theorem7 uses [Farhi.Jumps.Stable.cases_J,
+ Farhi.Jumps.Stable.rough,
+ Farhi.Jumps.Tail.partial_summation,
+ Farhi.Jumps.Stable.layer_sharp]. No dependency in Farhi.Paper.Chain.
+  Also uses Farhi.lower_one
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.Jumps.Stable.corollary8 uses [Farhi.Jumps.Stable.theorem7,
+ Farhi.Jumps.Stable.agreement,
+ Farhi.Jumps.Stable.nonprime,
+ Farhi.Paper.ViaLayers.shifted_limit]. No dependency in Farhi.Paper.Chain.
+  Also uses Farhi.lower_one
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.Paper.Direct.theorem2 uses [Farhi.Paper.OddProof.exit_zero,
+ Farhi.Paper.Disk.disk_series,
+ Farhi.Paper.Continued.replacement,
+ Farhi.Paper.Direct.supercritical_layers]. No dependency in Farhi.Paper.Chain.
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.Paper.Final.theorem14 uses [Farhi.Paper.Model.both_series,
+ Farhi.Paper.Final.ordinary,
+ Farhi.Paper.Final.weighted,
+ Farhi.Paper.Principal.ordinary_scaled,
+ Farhi.Paper.Principal.weighted_scaled,
+ Farhi.Paper.Cauchy.coefficients,
+ Farhi.Paper.Cauchy.cauchy_estimate]. No dependency in Farhi.Paper.Chain.
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.Paper.Direct.theorem15 uses [Farhi.Paper.OddProof.exit_modified,
+ Farhi.Paper.Finer.base,
+ Farhi.Paper.Finer.added,
+ Farhi.Paper.Finer.J_expansion,
+ Farhi.Paper.last_cancellation,
+ Farhi.Paper.Direct.next_failure]. No dependency in Farhi.Paper.Chain.
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.Paper.Direct.manuscript uses [Farhi.Paper.ViaLayers.theorem1,
+ Farhi.Paper.Direct.theorem2,
+ Farhi.Paper.Direct.weighted_corollary,
+ Farhi.Paper.Final.theorem14,
+ Farhi.Paper.Direct.theorem15,
+ Farhi.Paper.Direct.zero_sum,
+ Farhi.Paper.Direct.weighted_sum]. No dependency in Farhi.Paper.Chain.
+PASS combined result excludes Farhi.sharp_erdos_sums
+PASS combined result excludes Farhi.Root.sharp
+PASS combined result excludes Farhi.lower_one
+PASS combined result excludes Farhi.high_challenger
+  Also uses Farhi.crossing_enclosed
+PASS Farhi.AppendixB.from_citation uses [Farhi.AppendixB.partial_summation,
+ Farhi.AppendixB.finite_sum,
+ Farhi.AppendixB.main_bounds,
+ Farhi.AppendixB.numeric_tail]. No dependency in Farhi.Paper.Chain.
+'Farhi.Paper.Direct.manuscript' depends on axioms: [propext, Classical.choice, Quot.sound]

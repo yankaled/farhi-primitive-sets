@@ -1,0 +1,6 @@
+'Farhi.Paper.ViaLayers.two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.plain_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.shifted_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.eventually_beats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.all_four' depends on axioms: [propext, Classical.choice, Quot.sound]

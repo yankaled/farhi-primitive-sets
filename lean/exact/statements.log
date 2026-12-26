@@ -1,0 +1,565 @@
+def Farhi.Primitive : Set ℕ → Prop :=
+fun A => (∀ n ∈ A, 2 ≤ n) ∧ ∀ m ∈ A, ∀ n ∈ A, m ∣ n → m = n
+def Farhi.w : ℝ → ℕ → ℝ :=
+fun h n => 1 / (↑n * (Real.log ↑n + h))
+def Farhi.F : ℝ → Set ℕ → ℝ :=
+fun h A => ∑' (n : ↑A), Farhi.w h ↑n
+def Farhi.primes : Set ℕ :=
+{p | Nat.Prime p}
+def Farhi.piSum : ℝ → ℝ :=
+fun h => Farhi.F h Farhi.primes
+def Farhi.threshold : ℝ :=
+Classical.choose Farhi.crossing_enclosed
+def Farhi.values : ℝ → Set ℝ :=
+fun h => {y | ∃ A, Farhi.Primitive A ∧ Farhi.F h A = y}
+def Farhi.BeatsPrimes : ℝ → Prop :=
+fun h => ∃ A, Farhi.Primitive A ∧ Farhi.piSum h < Farhi.F h A
+def Farhi.Sharp : ℝ → ℝ → Prop :=
+fun t h =>
+  (∀ (A : Set ℕ), Farhi.Primitive A → Summable fun n => Farhi.w h ↑n) ∧
+    IsLUB (Farhi.values h) (max (Farhi.piSum h) 1) ∧
+      (∀ (A : Set ℕ), Farhi.Primitive A → (Farhi.F h A = max (Farhi.piSum h) 1 ↔ h ≤ t ∧ A = Farhi.primes)) ∧
+        (Farhi.BeatsPrimes h ↔ t < h)
+def Farhi.layer : ℕ → Set ℕ :=
+fun k => {n | ArithmeticFunction.cardFactors n = k}
+def Farhi.Above : ℕ → Set ℕ → Prop :=
+fun X A => ∀ n ∈ A, X ≤ n
+def Farhi.TailSharp : ℕ → ℝ → Prop :=
+fun X h =>
+  (∀ (A : Set ℕ), Farhi.Primitive A → Farhi.Above X A → (Summable fun n => Farhi.w h ↑n) ∧ Farhi.F h A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.Above X A ∧ Farhi.F h A = y} 1
+def Farhi.Paper.b : ℝ :=
+Real.log 2
+def Farhi.Paper.κ : ℝ :=
+Farhi.Paper.γ + Farhi.Paper.b
+def Farhi.Paper.γ : ℝ :=
+Real.eulerMascheroniConstant
+def Farhi.Paper.term : Farhi.Paper.OddPrime → ℝ :=
+fun p => Real.log ↑↑p / ((↑↑p - 1) * (↑↑p - 2))
+def Farhi.Paper.So : ℝ :=
+∑' (p : Farhi.Paper.OddPrime), Farhi.Paper.term p
+def Farhi.Paper.Cstar : ℝ :=
+-2 * Farhi.Paper.κ + 2 * Farhi.Paper.So - 3 * Farhi.Paper.b - 2 * Farhi.Paper.b * Real.log (2 * Farhi.Paper.b)
+def Farhi.Paper.betaStar : ℝ :=
+Farhi.Paper.beta0 + 2 * Farhi.Paper.So
+def Farhi.Paper.Xi2 : ℝ :=
+2 * Farhi.Paper.κ - 2 * Farhi.Paper.So
+def Farhi.Paper.factor : ℝ → Farhi.Paper.OddPrime → ℝ :=
+fun z p => (1 - 1 / ↑↑p) ^ z / (1 - z / ↑↑p)
+def Farhi.Paper.P : ℝ → ℝ :=
+fun z => (1 / 2) ^ z * ∏' (p : Farhi.Paper.OddPrime), Farhi.Paper.factor z p
+def Farhi.Paper.P2 : ℝ :=
+Farhi.Paper.P 2
+def Farhi.Paper.L : ℕ → ℝ :=
+fun n => Real.log ↑n
+def Farhi.Paper.Y : ℕ → ℝ :=
+fun n => Real.log (Farhi.Paper.L n)
+def Farhi.Paper.value : (ℕ → ℝ) → Set ℕ → ℝ :=
+fun f A => ∑' (n : ↑A), f ↑n
+def Farhi.Paper.converges : (ℕ → ℝ) → Set ℕ → Prop :=
+fun f A => Summable fun n => f ↑n
+def Farhi.Paper.W : ℝ → ℝ → ℕ → ℝ :=
+fun C D n => 1 / (↑n * Farhi.Paper.L n) + Farhi.Paper.coeff C D n / (↑n * Farhi.Paper.L n ^ 2)
+def Farhi.Paper.coeff : ℝ → ℝ → ℕ → ℝ :=
+fun C D n =>
+  2 * Farhi.Paper.b * (Farhi.Paper.Y n - Real.log (Farhi.Paper.Y n)) + C +
+    D * (Real.log (Farhi.Paper.Y n) / Farhi.Paper.Y n)
+def Farhi.Paper.strictTail : (ℕ → ℝ) → ℕ → Prop :=
+fun f X => ∀ (A : Set ℕ), Farhi.Primitive A → Farhi.Above X A → Farhi.Paper.converges f A ∧ Farhi.Paper.value f A < 1
+def Farhi.Paper.sharpTail : (ℕ → ℝ) → ℕ → Prop :=
+fun f X =>
+  Farhi.Paper.strictTail f X ∧ IsLUB {y | ∃ A, Farhi.Primitive A ∧ Farhi.Above X A ∧ Farhi.Paper.value f A = y} 1
+def Farhi.Paper.Theorem2 : Prop :=
+(∀ᶠ (X : ℕ) in Filter.atTop, Farhi.Paper.strictTail (Farhi.Paper.W Farhi.Paper.Cstar 0) X) ∧
+  ∀ C > Farhi.Paper.Cstar, ∀ (N : ℕ), ∃ k ≥ N, 1 < Farhi.Paper.value (Farhi.Paper.W C 0) (Farhi.layer k)
+def Farhi.Paper.WeightedCorollary3 : Prop :=
+∀ C ≤ Farhi.Paper.Cstar, ∀ᶠ (X : ℕ) in Filter.atTop, Farhi.Paper.sharpTail (Farhi.Paper.W C 0) X
+def Farhi.Paper.Theorem14 : Prop :=
+(∀ (C : ℝ),
+    (fun k =>
+        2 ^ k / Farhi.Paper.P2 * (Farhi.Paper.value (Farhi.Paper.W C 0) (Farhi.layer k) - 1) -
+          ((C - Farhi.Paper.Cstar) / 2 * ↑k - 2 * Farhi.Paper.b * Real.log ↑k ^ 2)) =O[Filter.atTop]
+      fun k => Real.log ↑k * Real.log (Real.log ↑k)) ∧
+  (fun k =>
+      2 ^ k / Farhi.Paper.P2 * (Farhi.F 0 (Farhi.layer k) - 1) -
+        (-Farhi.Paper.b / 4 * ↑k ^ 2 + Farhi.Paper.b * ↑k * Real.log ↑k +
+            (Farhi.Paper.b * (Real.log Farhi.Paper.b + Farhi.Paper.γ - 5 / 4 + deriv Farhi.Paper.P 2 / Farhi.Paper.P2) +
+                Farhi.Paper.Xi2 / 2) *
+              ↑k -
+          Farhi.Paper.b * Real.log ↑k ^ 2)) =O[Filter.atTop]
+    fun k => Real.log ↑k
+def Farhi.Paper.Theorem15 : Prop :=
+∀ (D : ℝ), (∃ X, Farhi.Paper.strictTail (Farhi.Paper.W Farhi.Paper.Cstar D) X) ↔ D < 4 * Farhi.Paper.b
+structure Farhi.Jumps.Good (ω : Farhi.Jumps.Sample) : Prop
+number of parameters: 1
+fields:
+  Farhi.Jumps.Good.unit : ∀ (i : ℕ), ω i ∈ Set.Ioo 0 1
+  Farhi.Jumps.Good.finite : ∀ (t : ℝ), 0 < t → {p | ω ∈ Farhi.Jumps.early t p}.Finite
+  Farhi.Jumps.Good.infinite : ∀ (N : ℕ), ∃ p ≥ N, ω ∈ Farhi.Jumps.early 0 p
+  Farhi.Jumps.Good.distinct : ∀ (p i j k : ℕ), p ≠ i → ω p ≠ Farhi.Jumps.cutoff p j (Farhi.Jumps.clock i k (ω i))
+constructor:
+  Farhi.Jumps.Good.mk {ω : Farhi.Jumps.Sample} (unit : ∀ (i : ℕ), ω i ∈ Set.Ioo 0 1)
+    (finite : ∀ (t : ℝ), 0 < t → {p | ω ∈ Farhi.Jumps.early t p}.Finite)
+    (infinite : ∀ (N : ℕ), ∃ p ≥ N, ω ∈ Farhi.Jumps.early 0 p)
+    (distinct : ∀ (p i j k : ℕ), p ≠ i → ω p ≠ Farhi.Jumps.cutoff p j (Farhi.Jumps.clock i k (ω i))) :
+    Farhi.Jumps.Good ω
+def Farhi.Jumps.frac : ℕ → ℝ :=
+fun p =>
+  (Farhi.w Farhi.threshold p - Farhi.Kernel.r p + Farhi.Kernel.cost Farhi.Kernel.Z p 2) /
+    (Farhi.Kernel.cost Farhi.Kernel.Z p 2 + Farhi.Kernel.cost Farhi.Kernel.Z 2 p)
+Farhi.Jumps.independent : ProbabilityTheory.iIndepFun (fun i ω => ω i) Farhi.Jumps.law
+Farhi.Jumps.expected_count {t : ℝ} (ht : 0 < t) :
+  ∫⁻ (ω : Farhi.Jumps.Sample), Farhi.Jumps.count t ω ∂Farhi.Jumps.law =
+    ENNReal.ofReal (∑' (p : ↑Farhi.primes), Farhi.Kernel.q (↑p) t / (1 - Farhi.Kernel.q (↑p) t))
+Farhi.Jumps.good_ae : ∀ᵐ (ω : Farhi.Jumps.Sample) ∂Farhi.Jumps.law, Farhi.Jumps.Good ω
+Farhi.Jumps.ordered_jumps {ω : Farhi.Jumps.Sample} (h : Farhi.Jumps.Good ω) : StrictAnti (Farhi.Jumps.jump ω)
+Farhi.Jumps.total_jump_mass {p : ℕ} (hp : Nat.Prime p) (j : ℕ) :
+  Farhi.Jumps.law (Farhi.Jumps.atLeast 0 p j) = ENNReal.ofReal ((1 / ↑p) ^ (j + 1))
+Farhi.Jumps.process {ω : Farhi.Jumps.Sample} (h : Farhi.Jumps.Good ω) :
+  (∀ (t : ℝ),
+      0 < t →
+        (Farhi.Jumps.supportAt ω t).Finite ∧
+          ω ∈ Farhi.Jumps.after (Farhi.Jumps.N ω t) t ∧ ∃ k, Farhi.Jumps.N ω t = Farhi.Jumps.chain k ω) ∧
+    (∀ (k : ℕ), Farhi.Jumps.N ω (Farhi.Jumps.jump ω k) = Farhi.Jumps.chain (k + 1) ω) ∧
+      ∀ (t : ℝ), Farhi.Jumps.jump ω 0 < t → Farhi.Jumps.N ω t = 1
+Farhi.Jumps.product_law {n : ℕ} {t : ℝ} (ht : 0 < t) (hn : 0 < n) :
+  Farhi.Jumps.law {ω | Farhi.Jumps.N ω t = n} = ENNReal.ofReal (Farhi.Kernel.mass Farhi.Kernel.Z n t)
+Farhi.Jumps.jump_density {p n : ℕ} (hp : Nat.Prime p) (hn : 0 < n) :
+  Farhi.Jumps.law (Farhi.Jumps.edge n p) =
+    ∫⁻ (t : ℝ) in Set.Ioi 0, ENNReal.ofReal (Farhi.Kernel.density Farhi.Kernel.Z n p t)
+Farhi.Jumps.entrance {n : ℕ} (hn : 2 ≤ n) :
+  Farhi.Jumps.law.real (Farhi.Jumps.chain (ArithmeticFunction.cardFactors n) ⁻¹' {n}) =
+    ∑ p ∈ n.primeFactors, Farhi.Kernel.cost Farhi.Kernel.Z (n / p) p
+Farhi.Jumps.proposition4 :
+  (∀ (k : ℕ), Measurable (Farhi.Jumps.reordered k)) ∧
+    (∀ (x : Farhi.Jumps.Space),
+        Farhi.Jumps.reordered 0 x = 1 ∧
+          ∀ (k : ℕ), ∃ p, Nat.Prime p ∧ Farhi.Jumps.reordered (k + 1) x = Farhi.Jumps.reordered k x * p) ∧
+      (∀ (p : ℕ), Nat.Prime p → Farhi.Jumps.prob.real (Farhi.Jumps.reordered 1 ⁻¹' {p}) = Farhi.w Farhi.threshold p) ∧
+        (∀ (n : ℕ),
+            2 ≤ n → ¬Nat.Prime n → Farhi.w 0.78 n < Farhi.Jumps.prob.real {x | ∃ k, Farhi.Jumps.reordered k x = n}) ∧
+          ∀ (p i : ℕ),
+            Nat.Prime p →
+              Nat.Prime i →
+                0 < Farhi.Jumps.prob.real (Farhi.Jumps.reordered 1 ⁻¹' {p} ∩ Farhi.Jumps.reordered 2 ⁻¹' {p * i})
+Farhi.Jumps.Argument.theorem1_via_layer_limit {h : ℝ} (hh : 0 ≤ h)
+  (hl : Filter.Tendsto (fun k => Farhi.F h (Farhi.layer k)) Filter.atTop (nhds 1)) : Farhi.Sharp Farhi.threshold h
+Farhi.Jumps.Jensen.average {n : ℕ} {t : ℝ} (hn : 2 ≤ n) (ho : ¬2 ∣ n) (ht : 0 < t) :
+  Farhi.Kernel.score n / (Real.exp ((1 + t) * Farhi.Kernel.score n / ↑(ArithmeticFunction.cardFactors n)) - 1) ≤
+    Farhi.Kernel.bonus n t
+Farhi.Jumps.Jensen.composite_all (n : ℕ) (hn : 2 ≤ n) (hc : ¬Nat.Prime n) :
+  Farhi.w 0.78 n < Farhi.incoming Farhi.Kernel.E n
+Farhi.Paper.ViaLayers.plain_limit : Filter.Tendsto (fun k => Farhi.F 0 (Farhi.layer k)) Filter.atTop (nhds 1)
+Farhi.Paper.ViaLayers.shifted_limit {h : ℝ} (hh : 0 ≤ h) :
+  Filter.Tendsto (fun k => Farhi.F h (Farhi.layer k)) Filter.atTop (nhds 1)
+Farhi.Paper.ViaLayers.theorem1 {h : ℝ} (hh : 0 ≤ h) : Farhi.Sharp Farhi.threshold h
+Farhi.Paper.ViaLayers.eventually_beats {h : ℝ} (hh : Farhi.threshold < h) :
+  ∀ᶠ (k : ℕ) in Filter.atTop, Farhi.piSum h < Farhi.F h (Farhi.layer k) ∧ Farhi.F h (Farhi.layer k) < 1
+Farhi.Paper.ViaLayers.corollary3 :
+  (∀ (X : ℕ), 1000 ≤ X → ∀ (h : ℝ), -1e-2 ≤ h → h ≤ 0 → Farhi.TailSharp X h) ∧ Farhi.Paper.WeightedCorollary3
+Farhi.exact_tail {X : ℕ} (hX : 993 ≤ X) {h : ℝ} (hh : -1e-2 ≤ h) : Farhi.TailSharp X h
+Farhi.V_le_inv {t : ℝ} (ht : 0 < t) : Farhi.V (Real.exp (-t)) ≤ 1 / Farhi.oddZ t
+Farhi.inv_le_U {t : ℝ} (ht : 0 < t) : 1 / Farhi.oddZ t ≤ Farhi.U (Real.exp (-t))
+Farhi.Transform.even {s r : ℝ} (hs : 2 ≤ s) (hr : 1 ≤ r) (hrs : r ≤ s) :
+  1 / (s - 0.31 * r + 0.78) < Farhi.Transform.A s + r * Farhi.Transform.B (s + 1) / 2
+Farhi.Transform.odd {s : ℝ} (hs : 2 ≤ s) :
+  1 / (s + 0.78) < Farhi.Transform.A s + 2 / 3 * Real.exp (-s / 2) * Farhi.Transform.A (3 * s / 2)
+Farhi.Transform.possible {s : ℝ} (hs : 1 ≤ s) : 1 / (s + 0.78) < Farhi.Transform.P s
+Farhi.Transform.forced {s : ℝ} (hs : 1 ≤ s) : Farhi.Transform.G s < 1 / (s + 0.90)
+def Farhi.Jumps.Stable.J : Set ℕ → ℝ :=
+fun A => Farhi.Jumps.prob.real (Farhi.Jumps.Stable.visit (A \ Farhi.primes))
+def Farhi.stability : ℝ → ℝ :=
+fun h => sInf (Farhi.stabilityValues h)
+def Farhi.stabilityValues : ℝ → Set ℝ :=
+fun h => {v | ∃ A, Farhi.Primitive A ∧ A ≠ Farhi.primes ∧ (Farhi.piSum h - Farhi.F h A) / Farhi.distanceSum h A = v}
+def Farhi.distanceSum : ℝ → Set ℕ → ℝ :=
+fun h A => Farhi.F h (Farhi.primes \ A ∪ A \ Farhi.primes)
+def Farhi.Pointwise : (ℕ → Set ℕ) → Set ℕ → Prop :=
+fun A B => ∀ (n : ℕ), ∀ᶠ (j : ℕ) in Filter.atTop, n ∈ A j ↔ n ∈ B
+Farhi.Jumps.Tail.partial_summation {p : ℕ} (hp : Nat.Prime p) (S : Finset ℕ) (hS : ∀ q ∈ S, Nat.Prime q ∧ p ≤ q) :
+  ∑ q ∈ S, Real.log ↑p / (↑q * (Real.log ↑p + Real.log ↑q)) ≤ Real.log 2 + 5 / Real.log ↑p
+Farhi.Jumps.Stable.rough :
+  ∃ Y,
+    ∀ (A : Set ℕ),
+      Farhi.Primitive A →
+        (∀ p ∈ Farhi.primes \ A, Y ≤ p) →
+          Farhi.Jumps.Stable.J A ≤ 0.8 * Farhi.F Farhi.threshold (Farhi.primes \ A) ∧
+            ∀ (h : ℝ), 0 ≤ h → h ≤ Farhi.threshold → Farhi.F h (A \ Farhi.primes) ≤ 0.9 * Farhi.F h (Farhi.primes \ A)
+Farhi.Jumps.Stable.from_two {p : ℕ} (hp : Nat.Prime p) (ht : 2 < p) :
+  Farhi.Jumps.prob.real (Farhi.Jumps.Stable.start 2 p) =
+      Farhi.Kernel.r p + Farhi.Kernel.cost Farhi.Kernel.Z 2 p - Farhi.w Farhi.threshold p ∧
+    1e-2 * Farhi.w Farhi.threshold p ≤ Farhi.Jumps.prob.real (Farhi.Jumps.Stable.start 2 p)
+Farhi.Jumps.Stable.cases_J :
+  ∃ η,
+    0 < η ∧
+      η ≤ 5e-3 ∧
+        ∀ (A : Set ℕ),
+          Farhi.Primitive A →
+            (2 ∈ A → Farhi.Jumps.Stable.J A ≤ (1 - η) * Farhi.F Farhi.threshold (Farhi.primes \ A)) ∧
+              (2 ∉ A → Farhi.Jumps.Stable.J A + (1 + η) * Farhi.F Farhi.threshold (Farhi.primes ∩ A) ≤ 1)
+Farhi.Jumps.Stable.theorem7 :
+  (∀ h ∈ Set.Ico 0 Farhi.threshold, 0 < Farhi.stability h) ∧
+    (∃ h₀,
+        0.78 < h₀ ∧
+          h₀ < Farhi.threshold ∧
+            ∀ h ∈ Set.Icc h₀ Farhi.threshold,
+              Farhi.stability h = (Farhi.piSum h - 1) / (Farhi.piSum h + 1) ∧
+                Farhi.stability h ∉ Farhi.stabilityValues h) ∧
+      ∃ η,
+        0 < η ∧
+          ∀ (A : Set ℕ),
+            Farhi.Primitive A →
+              (2 ∈ A → η * Farhi.F Farhi.threshold (Farhi.primes \ A) ≤ 1 - Farhi.F Farhi.threshold A) ∧
+                (2 ∉ A → η * Farhi.F Farhi.threshold (Farhi.primes ∩ A) ≤ 1 - Farhi.F Farhi.threshold A)
+Farhi.Jumps.Stable.corollary8 {h : ℝ} (hh : 0 ≤ h) (B : Set ℕ) :
+  (∃ A,
+      (∀ (j : ℕ), Farhi.Primitive (A j)) ∧
+        Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (max (Farhi.piSum h) 1)) ∧ Farhi.Pointwise A B) ↔
+    h ≤ Farhi.threshold ∧ B = Farhi.primes ∨ Farhi.threshold ≤ h ∧ B = ∅
+Farhi.Jumps.Stable.subsequence {h : ℝ} (hh : 0 ≤ h) {A : ℕ → Set ℕ} (ha : ∀ (j : ℕ), Farhi.Primitive (A j))
+  (hlim : Filter.Tendsto (fun j => Farhi.F h (A j)) Filter.atTop (nhds (max (Farhi.piSum h) 1))) {φ : ℕ → ℕ}
+  (hφ : StrictMono φ) {B : Set ℕ} (hb : Farhi.Pointwise (A ∘ φ) B) :
+  h ≤ Farhi.threshold ∧ B = Farhi.primes ∨ Farhi.threshold ≤ h ∧ B = ∅
+Farhi.Jumps.Stable.avoid_early {h : ℝ} (hh : 0.78 ≤ h) (j : ℕ) (hj : 2 ≤ j) :
+  (∀ (A : Set ℕ), Farhi.Primitive A → (∀ n ∈ A, j ≤ ArithmeticFunction.cardFactors n) → Farhi.F h A < 1) ∧
+    IsLUB {y | ∃ A, Farhi.Primitive A ∧ (∀ n ∈ A, j ≤ ArithmeticFunction.cardFactors n) ∧ Farhi.F h A = y} 1
+structure Farhi.Paper.Laws (T : Farhi.Paper.Law) (δ : ℝ) : Prop
+number of parameters: 2
+fields:
+  Farhi.Paper.Laws.pos : 0 < δ
+  Farhi.Paper.Laws.one : ∀ (p : ℕ), Nat.Prime p → ∀ t ∈ Set.Ioc 0 δ, T p 0 t = 1
+  Farhi.Paper.Laws.nn : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 ≤ T p j t
+  Farhi.Paper.Laws.strict : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 < Farhi.Paper.cell T p j t
+  Farhi.Paper.Laws.anti : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), AntitoneOn (T p j) (Set.Ioc 0 δ)
+  Farhi.Paper.Laws.ac : ∀ (p : ℕ),
+      Nat.Prime p → ∀ (j : ℕ), ∀ a ∈ Set.Ioc 0 δ, AbsolutelyContinuousOnInterval (T p j) a δ
+constructor:
+  Farhi.Paper.Laws.mk {T : Farhi.Paper.Law} {δ : ℝ} (pos : 0 < δ)
+    (one : ∀ (p : ℕ), Nat.Prime p → ∀ t ∈ Set.Ioc 0 δ, T p 0 t = 1)
+    (nn : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 ≤ T p j t)
+    (strict : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ t ∈ Set.Ioc 0 δ, 0 < Farhi.Paper.cell T p j t)
+    (anti : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), AntitoneOn (T p j) (Set.Ioc 0 δ))
+    (ac : ∀ (p : ℕ), Nat.Prime p → ∀ (j : ℕ), ∀ a ∈ Set.Ioc 0 δ, AbsolutelyContinuousOnInterval (T p j) a δ) :
+    Farhi.Paper.Laws T δ
+Farhi.Paper.full_lemma9 {T : Farhi.Paper.Law} {δ : ℝ} (h : Farhi.Paper.Laws T δ) {Q R : ℕ → ℝ → ℝ}
+  (lim :
+    ∀ (n : ℕ),
+      2 ≤ n →
+        ∀ᵐ (t : ℝ),
+          t ∈ Set.Ioo 0 δ →
+            Filter.Tendsto (fun N => ∏ p ∈ Farhi.Kernel.dirs N, Farhi.Paper.cell T p (n.factorization p) t) Filter.atTop
+                (nhds (Q n t)) ∧
+              Filter.Tendsto
+                (fun N =>
+                  ∑ p ∈ Farhi.Kernel.dirs N,
+                    Farhi.Paper.rate T p (n.factorization p) t / Farhi.Paper.cell T p (n.factorization p) t)
+                Filter.atTop (nhds (R n t)))
+  {A : Set ℕ} (ha : Farhi.Primitive A) :
+  (∀ n ∈ A, MeasureTheory.IntegrableOn (fun t => Q n t * R n t) (Set.Ioo 0 δ) MeasureTheory.volume) ∧
+    (Summable fun n => ∫ (t : ℝ) in Set.Ioo 0 δ, Q (↑n) t * R (↑n) t) ∧
+      ∑' (n : ↑A), ∫ (t : ℝ) in Set.Ioo 0 δ, Q (↑n) t * R (↑n) t ≤ 1
+Farhi.Paper.actual_exit {δ α : ℝ} (ha : 0 ≤ α) (ha' : α ≤ 2) (h0 : 0 < δ) (hd : δ ≤ Real.exp (-10000)) {A : Set ℕ}
+  (hA : Farhi.Primitive A) :
+  ∑' (n : ↑A), ∫ (t : ℝ) in Set.Ioo 0 δ, Farhi.Paper.Jlaw (Farhi.Paper.combine (Farhi.Paper.Binary.B α)) (↑n) t ≤ 1
+Farhi.Paper.Odd.rec_all {H p : ℝ} (hp : 3 ≤ p) (hg : p = 3 ∨ 5 ≤ p) (hH : 100 ≤ H) (h : ℕ) :
+  2 * Real.log p / ((p - 1) * (p - 2)) - 4 * Real.log p / (p ^ 2 * H ^ 3) ≤
+    (↑(min h (Farhi.Paper.Odd.M H)) * Real.log p - p * Farhi.Paper.Odd.d p h H + 2 * Farhi.Paper.Odd.d p (h + 1) H -
+        Farhi.Paper.Odd.dot p (h + 1) H) /
+      (p - 1)
+def Farhi.Paper.Binary.rho : ℝ → ℝ :=
+fun x => min 1 (x * (1 + |Real.log x|))
+def Farhi.Paper.Binary.allowance : ℝ → ℝ → ℝ :=
+fun x H => if 1 / H ^ 4 ≤ x then min x 1 * H ^ 2 else 0
+Farhi.Paper.Binary.lemma10 :
+  Farhi.Paper.Two (Farhi.Paper.Binary.B 0) (Real.exp (-10000)) ∧
+    ∃ K,
+      0 < K ∧
+        ∀ t ∈ Set.Ioc 0 (Real.exp (-10000)),
+          ∀ (j : ℕ),
+            ↑j ≤ t ^ (-2) / Farhi.Paper.b →
+              1 - Farhi.Paper.Binary.rho (Farhi.Paper.b * ↑j * t) ≤
+                  Real.exp (Farhi.Paper.b * ↑j * t) * Farhi.Paper.Binary.C 0 j t ∧
+                Real.exp (Farhi.Paper.b * ↑j * t) * Farhi.Paper.Binary.C 0 j t ≤ 1 + 14 * t * Farhi.Paper.Odd.H t ^ 2 ∧
+                  1 +
+                      t *
+                        (2 * Farhi.Paper.b * (Farhi.Paper.Odd.H t - Real.log (Farhi.Paper.Odd.H t)) +
+                              Farhi.Paper.beta0 +
+                            Farhi.Paper.Binary.allowance (Farhi.Paper.b * ↑j * t) (Farhi.Paper.Odd.H t) / 4 -
+                          K / Farhi.Paper.Odd.H t ^ 2) ≤
+                    Real.exp (Farhi.Paper.b * ↑j * t) * Farhi.Paper.Binary.D 0 j t
+Farhi.Paper.Binary.modified {α : ℝ} (ha : 0 < α) (ha' : α < 2) :
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ (j : ℕ),
+          ↑j ≤ t ^ (-Farhi.Paper.Binary.sigma α) / Farhi.Paper.b →
+            1 - Farhi.Paper.Binary.rho (Farhi.Paper.b * ↑j * t) ≤
+                Real.exp (Farhi.Paper.b * ↑j * t) * Farhi.Paper.Binary.C α j t ∧
+              Real.exp (Farhi.Paper.b * ↑j * t) * Farhi.Paper.Binary.C α j t ≤ 1 + 14 * t * Farhi.Paper.Odd.H t ^ 2 ∧
+                1 +
+                    t *
+                      (Farhi.Paper.Binary.binaryTerm α (Farhi.Paper.Odd.H t) +
+                          c * Farhi.Paper.Binary.allowance (Farhi.Paper.b * ↑j * t) (Farhi.Paper.Odd.H t) -
+                        Farhi.Paper.Binary.loss / Farhi.Paper.Odd.H t ^ 2) ≤
+                  Real.exp (Farhi.Paper.b * ↑j * t) * Farhi.Paper.Binary.D α j t
+Farhi.Paper.OddProof.lemma12 :
+  ∃ K δ,
+    0 < K ∧
+      0 < δ ∧
+        δ ≤ Real.exp (-10000) ∧
+          ∀ t ∈ Set.Ioc 0 δ,
+            ∀ (n : ℕ),
+              2 ≤ n →
+                Farhi.Paper.L n ≤ t ^ (-2) →
+                  ∑' (p : Farhi.Paper.OddPrime),
+                        (|Farhi.Paper.Odd.A n (Farhi.Paper.Odd.H t) p| +
+                          |Farhi.Paper.Odd.V n (Farhi.Paper.Odd.H t) p|) ≤
+                      K * Farhi.Paper.Odd.H t * Real.log (Farhi.Paper.Odd.H t) ∧
+                    |Farhi.Paper.Endpoint.prod n t - (1 - t * Farhi.Paper.Endpoint.Ao n t)| ≤
+                        K * t ^ 2 * Farhi.Paper.Odd.H t ^ 5 ∧
+                      Farhi.Paper.Endpoint.Vo n t - K * t * Farhi.Paper.Odd.H t ^ 5 ≤ Farhi.Paper.Endpoint.extra n t
+def Farhi.Paper.Endpoint.factor : ℝ → ℕ → ℝ → Prop :=
+fun α n t =>
+  have j := n.factorization 2;
+  have x := Farhi.Paper.b * ↑j * t;
+  ↑n * Real.exp (Farhi.Paper.L n * t) * Farhi.Paper.actual α n t =
+    Farhi.Paper.Endpoint.prod n t *
+      (Real.exp x * Farhi.Paper.Binary.D α j t +
+        t * (Farhi.Paper.Normalizer.W t / t * (Real.exp x * Farhi.Paper.Binary.C α j t)) *
+          Farhi.Paper.Endpoint.extra n t)
+Farhi.Paper.Endpoint.factorization {α : ℝ} (ha : 0 ≤ α) (ha' : α ≤ 2) : Farhi.Paper.Endpoint.Factorization α
+def Farhi.Paper.Laplace.ExitBound : ℝ → Prop :=
+fun α => ∃ K σ δ, 0 ≤ K ∧ 1 < σ ∧ 0 < δ ∧ δ ≤ Real.exp (-10000) ∧ Farhi.Paper.LocalEstimate α K σ δ
+Farhi.Paper.Laplace.scalar_estimate {α K σ δ : ℝ} (ha : 0 ≤ α) (hk : 0 ≤ K) (hs : 1 < σ) (hd : 0 < δ)
+  (hr : δ ≤ Real.exp (-10000)) : Farhi.Paper.ScalarEstimate α K σ δ
+Farhi.Paper.OddProof.exit_zero : Farhi.Paper.Laplace.ExitBound 0
+Farhi.Paper.OddProof.exit_modified {α : ℝ} (ha : 0 < α) (ha' : α < 2) : Farhi.Paper.Laplace.ExitBound α
+Farhi.Paper.OddProof.theorem2_upper :
+  ∀ᶠ (X : ℕ) in Filter.atTop, Farhi.Paper.strictTail (Farhi.Paper.W Farhi.Paper.Cstar 0) X
+Farhi.Paper.OddProof.corollary3_weighted : Farhi.Paper.WeightedCorollary3
+Farhi.Paper.OddProof.theorem15_upper {D : ℝ} (hd : D < 4 * Farhi.Paper.b) :
+  ∀ᶠ (X : ℕ) in Filter.atTop, Farhi.Paper.sharpTail (Farhi.Paper.W Farhi.Paper.Cstar D) X
+Farhi.Paper.RegularEuler.expansion :
+  ∃ C δ,
+    0 < C ∧
+      0 < δ ∧
+        δ ≤ 1 ∧
+          ∀ t ∈ Set.Ioc 0 δ,
+            ∀ z ∈ Set.Icc 1 2,
+              |Farhi.Paper.RegularEuler.reg z t / Farhi.Paper.P z - (1 + t * Farhi.Paper.RegularEuler.Xi z)| ≤ C * t ^ 2
+Farhi.Paper.RegularEuler.xi_two : Farhi.Paper.RegularEuler.Xi 2 = 2 * Farhi.Paper.κ - 2 * Farhi.Paper.So
+Farhi.Paper.Continued.kernel_error {ℓ t : ℝ} (β : ℝ) (hl : 0 < ℓ) (hu : ℓ ≤ 1) (ht : t ∈ Set.Ioc 0 1)
+  (hv : Real.log t ≤ -1) (hs : Farhi.Paper.RegularEuler.B * t ≤ 1) :
+  |Farhi.Paper.Continued.main β ℓ t - Farhi.Paper.Continued.simple ℓ t - Farhi.Paper.Continued.linearized β ℓ t| ≤
+    Farhi.Paper.Continued.envelope β ℓ t
+def Farhi.Paper.Continued.Continuation : ℝ → Prop :=
+fun β => ∀ᶠ (r : ℝ) in nhdsWithin 0 (Set.Ioi 0), Farhi.Paper.Continued.Formula β r
+def Farhi.Paper.Continued.Formula : ℝ → ℝ → Prop :=
+fun β r =>
+  ∀ᶠ (z : ℝ) in nhdsWithin 2 (Set.Iio 2),
+    MeasureTheory.IntegrableOn (Farhi.Paper.Continued.kernel β z) (Set.Ioc 0 r) MeasureTheory.volume ∧
+      Farhi.Paper.abelSum (Farhi.Paper.sequence (Farhi.Paper.test r β 0 0)) z = Farhi.Paper.Continued.D r β z
+def Farhi.Paper.Continued.D : ℝ → ℝ → ℝ → ℝ :=
+fun r β z => (∫ (t : ℝ) in Set.Ioc 0 r, Farhi.Paper.Continued.kernel β z t) + Farhi.Paper.Continued.correction r z
+def Farhi.Paper.Continued.kernel : ℝ → ℝ → ℝ → ℝ :=
+fun β z t =>
+  t ^ (-z) *
+    (Farhi.Paper.RegularEuler.reg z t * (1 + t * Farhi.Paper.Continued.T β t) /
+        (1 - z / 2 * Real.exp (-(Farhi.Paper.b * t))) -
+      Farhi.Paper.P z / (1 - z / 2))
+def Farhi.Paper.Continued.correction : ℝ → ℝ → ℝ :=
+fun r z => (Farhi.Paper.P z * r ^ (1 - z) / (1 - z / 2) - 1) / (1 - z)
+def Farhi.Paper.RegularEuler.reg : ℝ → ℝ → ℝ :=
+fun z t => t ^ z * ∏' (p : Farhi.Paper.OddPrime), (1 - z * Farhi.Paper.Odd.r (↑↑p) t)⁻¹
+def Farhi.Paper.PoleProof.Replacement : ℝ → Prop :=
+fun β =>
+  ∃ r M,
+    0 < r ∧
+      Real.log r ≤ -1 ∧
+        0 ≤ M ∧
+          ∀ᶠ (z : ℝ) in nhdsWithin 2 (Set.Iio 2),
+            |Farhi.Paper.abelSum (Farhi.Paper.sequence (Farhi.Paper.test r β 0 0)) z -
+                  Farhi.Paper.P z * Farhi.Paper.PoleProof.extended β (2 - z)| ≤
+              M * Farhi.Paper.PoleProof.bill r (2 - z) ((2 - z) / 2)
+def Farhi.Paper.Transfer.Deformation : (ℕ → ℝ) → ℝ → Prop :=
+fun a t =>
+  ∃ F δ M B q,
+    0 < δ ∧
+      Real.log δ ≤ -1 ∧
+        0 ≤ M ∧
+          0 ≤ B ∧
+            0 ≤ q ∧
+              q < 1 ∧
+                Farhi.Paper.Transfer.Sector F t δ M ∧
+                  ∀ᶠ (k : ℕ) in Filter.atTop,
+                    |a k| ≤
+                      B * q ^ k + ‖Farhi.Paper.Transfer.ray F δ Farhi.Paper.Transfer.angle k‖ +
+                          ‖Farhi.Paper.Transfer.ray F δ (-Farhi.Paper.Transfer.angle) k‖ +
+                        ‖Farhi.Paper.Transfer.arc F k‖
+def Farhi.Paper.Transfer.Sector : (ℂ → ℂ) → ℝ → ℝ → ℝ → Prop :=
+fun F t δ M =>
+  ∀ (r : ℝ),
+    0 < r →
+      r ≤ δ →
+        ∀ θ ∈ Set.Icc (-Farhi.Paper.Transfer.angle) Farhi.Paper.Transfer.angle,
+          ‖F (Farhi.Paper.Transfer.polar r θ)‖ ≤ M * Farhi.Paper.Transfer.factor t (Farhi.Paper.Transfer.Rlog r) / r
+def Farhi.Paper.AtEquality.Base : ℝ → Prop :=
+fun r =>
+  (fun z =>
+      (2 - z) * Farhi.Paper.baseSeries r z -
+        Farhi.Paper.P2 *
+          (-4 * Farhi.Paper.b * Farhi.Paper.R z ^ 2 +
+            4 * Farhi.Paper.b * Farhi.Paper.R z * Real.log (Farhi.Paper.R z))) =O[nhdsWithin 2 (Set.Iio 2)]
+    Farhi.Paper.R
+def Farhi.Paper.AtEquality.Added : ℝ → ℝ → Prop :=
+fun r K =>
+  (fun z =>
+      (2 - z) * (Farhi.Paper.finalSeries r K z - Farhi.Paper.baseSeries r z) -
+        2 * Farhi.Paper.P z * Farhi.Paper.AtEquality.extraIntegral (-Real.log r) K (2 - z)) =O[nhdsWithin 2 (Set.Iio 2)]
+    Farhi.Paper.R
+Farhi.Paper.Disk.analytic {r : ℝ} (β : ℝ) (hr : Farhi.Paper.Disk.admissible r) :
+  DifferentiableOn ℂ (Farhi.Paper.Disk.continued r β) (Metric.ball 0 2)
+Farhi.Paper.Disk.disk_series {z : ℂ} {r : ℝ} (β : ℝ) (hr : Farhi.Paper.Disk.admissible r) (hz : ‖z‖ < 2) :
+  HasSum (fun k => ↑(Farhi.Paper.Disk.co r β k) * z ^ k) (Farhi.Paper.Disk.continued r β z)
+Farhi.Paper.Disk.lemma13 (β : ℝ) : Farhi.Paper.Laplace.Pole β
+Farhi.Paper.Continued.full_lemma13 (β : ℝ) :
+  ∀ᶠ (r : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+    (∀ (z : ℂ), ‖z‖ < 2 → HasSum (fun k => ↑(Farhi.Paper.Disk.co r β k) * z ^ k) (Farhi.Paper.Disk.continued r β z)) ∧
+      Filter.Tendsto (fun z => (2 - z) ^ 2 * Farhi.Paper.abelSum (Farhi.Paper.sequence (Farhi.Paper.test r β 0 0)) z)
+        (nhdsWithin 2 (Set.Iio 2)) (nhds (2 * Farhi.Paper.P2 * (β - Farhi.Paper.betaStar)))
+Farhi.Paper.Disk.theorem2 : Farhi.Paper.Theorem2 ∧ Farhi.Paper.WeightedCorollary3
+Farhi.Paper.Finer.J_expansion {r ℓ : ℝ} (β : ℝ) (hl : 0 < ℓ) (hu : ℓ ≤ 1) (hr : ℓ / 2 ≤ r) (hr' : Real.log r ≤ -1)
+  (hs : ℓ / 2 * (-Real.log (ℓ / 2)) ^ 2 ≤ 1) (hR : 1 ≤ -Real.log ℓ) :
+  MeasureTheory.IntegrableOn (Farhi.Paper.Finer.J β ℓ) (Set.Ioc 0 r) MeasureTheory.volume ∧
+    |(∫ (t : ℝ) in Set.Ioc 0 r, Farhi.Paper.Finer.J β ℓ t) - Farhi.Paper.Finer.lead (-Real.log ℓ)| ≤
+      Farhi.Paper.Finer.jC β r * -Real.log ℓ
+Farhi.Paper.Finer.base {r : ℝ} (hr : Farhi.Paper.Disk.admissible r) (hs : Farhi.Paper.RegularEuler.B * r ≤ 1) :
+  Farhi.Paper.AtEquality.Base r
+Farhi.Paper.Finer.added {r : ℝ} (K : ℝ) (hr : Farhi.Paper.Disk.admissible r) : Farhi.Paper.AtEquality.Added r K
+Farhi.Paper.Cauchy.cauchy_estimate {f : ℂ → ℂ} {δ ρ : ℝ} (hf : DifferentiableOn ℂ f (Farhi.Paper.Cauchy.slit ρ))
+  (hd : 0 < δ) (hd' : δ < 1) (hs : 2 + δ < ρ) :
+  ∃ B q,
+    0 ≤ B ∧
+      0 ≤ q ∧
+        q < 1 ∧
+          ∀ᶠ (k : ℕ) in Filter.atTop,
+            ‖2 ^ k * Farhi.Paper.Cauchy.coeff f k‖ ≤
+              B * q ^ k + ‖Farhi.Paper.Transfer.ray (Farhi.Paper.Cauchy.atTwo f) δ Farhi.Paper.Transfer.angle k‖ +
+                  ‖Farhi.Paper.Transfer.ray (Farhi.Paper.Cauchy.atTwo f) δ (-Farhi.Paper.Transfer.angle) k‖ +
+                ‖Farhi.Paper.Transfer.arc (Farhi.Paper.Cauchy.atTwo f) k‖
+Farhi.Paper.Cauchy.coefficients {f : ℂ → ℂ} {ρ : ℝ} {u : ℕ → ℂ} (hρ : 0 < ρ)
+  (hf : DifferentiableOn ℂ f (Farhi.Paper.Cauchy.slit ρ)) (h : Farhi.Paper.Cauchy.expansion f u) (k : ℕ) :
+  Farhi.Paper.Cauchy.coeff f k = u k
+Farhi.Paper.Principal.ordinary_scaled (s : ℝ) :
+  Farhi.Paper.Principal.Scaled (Farhi.Paper.Principal.ordinary s) (Farhi.Paper.Layers.jetPlain s)
+Farhi.Paper.Principal.weighted_scaled (C : ℝ) :
+  Farhi.Paper.Principal.Scaled (Farhi.Paper.Principal.weightedPart C) (Farhi.Paper.Layers.jetWeight C)
+Farhi.Paper.Wide.auxiliary_bound {δ : ℝ} (hd : Farhi.Paper.Wide.cutoff δ) (hd' : δ < 1 / 2) :
+  Farhi.Paper.Transfer.auxiliary δ =O[Filter.atTop] Farhi.Paper.Layers.logk
+Farhi.Paper.Slope.Taylor {z : ℂ} {t : ℝ} (hz : ‖z‖ ≤ 5 / 2) (ht : t ∈ Set.Ioc 0 1) (hs : Farhi.Paper.Wide.L * t ≤ 1) :
+  ‖Farhi.Paper.Slope.N z t - 1 - ↑t * Farhi.Paper.Slope.Xi z‖ ≤ Farhi.Paper.Slope.d₃ * t ^ 2 ∧
+    ‖Farhi.Paper.Slope.N z t - 1‖ ≤ 2 * Farhi.Paper.Wide.L * t ∧ ‖Farhi.Paper.Slope.N z t‖ ≤ 3
+def Farhi.Paper.Principal.Continued : (ℕ → ℝ) → (ℂ → ℂ) → ℝ → Prop :=
+fun a p τ =>
+  ∃ f ρ δ M,
+    0 < δ ∧
+      Real.log δ ≤ -1 ∧
+        2 + δ < ρ ∧
+          0 ≤ M ∧
+            DifferentiableOn ℂ f (Farhi.Paper.Cauchy.slit ρ) ∧
+              Farhi.Paper.Principal.Scaled f a ∧ Farhi.Paper.Transfer.Sector (fun w => f (2 - w) - p (2 - w)) τ δ M
+def Farhi.Paper.Wide.cutoff : ℝ → Prop :=
+fun r => Farhi.Paper.Disk.admissible r ∧ Farhi.Paper.Wide.L * r ≤ 1
+Farhi.Paper.Model.both_series {δ : ℝ} (C : ℝ) (hd : Farhi.Paper.Wide.cutoff δ) (hu : δ < 1 / 2) :
+  Farhi.Paper.Principal.Scaled (fun z => Farhi.Paper.Model.D δ 0 0 z / ↑Farhi.Paper.P2)
+      (Farhi.Paper.Transfer.truncatedPlain δ) ∧
+    Farhi.Paper.Principal.Scaled (fun z => Farhi.Paper.Model.D δ 1 (C + Farhi.Paper.shift) z / ↑Farhi.Paper.P2)
+      (Farhi.Paper.Transfer.truncatedWeight δ C)
+def Farhi.Paper.Final.slope : ℝ :=
+deriv Farhi.Paper.P 2 / Farhi.Paper.P2
+def Farhi.Paper.Disk.co : ℝ → ℝ → ℕ → ℝ :=
+fun r β k => Farhi.Paper.sequence (Farhi.Paper.test r β 0 0) k - 1
+def Farhi.Paper.sequence : (ℕ → ℝ) → ℕ → ℝ :=
+fun u k => Farhi.Paper.value u (Farhi.layer k)
+def Farhi.Paper.test : ℝ → ℝ → ℝ → ℝ → ℕ → ℝ :=
+fun r β d K n =>
+  (∫ (t : ℝ) in Set.Ioo 0 r,
+      Real.exp (-Farhi.Paper.L n * t) *
+        (1 +
+          t *
+            (2 * Farhi.Paper.b * (Farhi.Paper.Odd.H t - Real.log (Farhi.Paper.Odd.H t)) + β +
+              (d * Real.log (Farhi.Paper.Odd.H t) - K) / Farhi.Paper.Odd.H t))) /
+    ↑n
+Farhi.Paper.Final.normalized {δ τ : ℝ} (hτ : 0 ≤ τ) (β : ℝ) (hd : Farhi.Paper.Wide.cutoff δ) (hu : δ < 1 / 2) :
+  Farhi.Paper.Final.Jet τ (Farhi.Paper.Final.scaled δ τ β) ↑(-4 * Farhi.Paper.b * (1 - τ))
+    ↑(-4 * Farhi.Paper.b * (1 - τ))
+    ↑(Farhi.Paper.Final.coeffK τ β + 4 * Farhi.Paper.b * (1 - τ) * Farhi.Paper.Final.slope)
+    ↑(-2 * Farhi.Paper.b * (1 + τ))
+Farhi.Paper.Final.ordinary {δ : ℝ} (hd : Farhi.Paper.Wide.cutoff δ) (hu : δ < 1 / 2) :
+  (fun w =>
+      w ^ 3 *
+        (Farhi.Paper.Model.D δ 0 0 (2 - w) / ↑Farhi.Paper.P2 -
+          Farhi.Paper.Principal.ordinary Farhi.Paper.Final.slope (2 - w))) =O[Farhi.Paper.Final.F]
+    Farhi.Paper.Final.size 0
+Farhi.Paper.Final.weighted {δ : ℝ} (C : ℝ) (hd : Farhi.Paper.Wide.cutoff δ) (hu : δ < 1 / 2) :
+  (fun w =>
+      w ^ 3 *
+        (Farhi.Paper.Model.D δ 1 (C + Farhi.Paper.shift) (2 - w) / ↑Farhi.Paper.P2 -
+          Farhi.Paper.Principal.weightedPart C (2 - w))) =O[Farhi.Paper.Final.F]
+    Farhi.Paper.Final.size 1
+Farhi.Paper.Final.theorem14 : Farhi.Paper.Theorem14
+Farhi.Paper.ViaLayers.endpoint_deficit :
+  Filter.Tendsto
+    (fun k =>
+      2 ^ k / Farhi.Paper.P2 * (1 - Farhi.Paper.value (Farhi.Paper.W Farhi.Paper.Cstar 0) (Farhi.layer k)) /
+        Real.log ↑k ^ 2)
+    Filter.atTop (nhds (2 * Farhi.Paper.b))
+Farhi.Paper.ViaLayers.all_high {C : ℝ} (hc : Farhi.Paper.Cstar < C) :
+  ∀ᶠ (k : ℕ) in Filter.atTop, 1 < Farhi.Paper.value (Farhi.Paper.W C 0) (Farhi.layer k)
+Farhi.Paper.ViaLayers.plain_below : ∀ᶠ (k : ℕ) in Filter.atTop, Farhi.F 0 (Farhi.layer k) < 1
+Farhi.Paper.ViaLayers.witnesses {C D : ℝ}
+  (hc : Farhi.Paper.Cstar < C ∧ D = 0 ∨ C = Farhi.Paper.Cstar ∧ 4 * Farhi.Paper.b ≤ D) (X : ℕ) :
+  ∃ k S, ↑S ⊆ Farhi.layer k ∧ Farhi.Primitive ↑S ∧ Farhi.Above X ↑S ∧ 1 < ∑ n ∈ S, Farhi.Paper.W C D n
+Farhi.Paper.Final.thresholds_and_layers :
+  Farhi.Paper.Theorem2 ∧ Farhi.Paper.WeightedCorollary3 ∧ Farhi.Paper.Theorem14 ∧ Farhi.Paper.Theorem15
+Farhi.Paper.Direct.zero_sum {A : Set ℕ} (ha : Farhi.Primitive A) : Summable fun n => Farhi.w 0 ↑n
+Farhi.Paper.Direct.theorem2 : Farhi.Paper.Theorem2
+Farhi.Paper.Direct.weighted_corollary : Farhi.Paper.WeightedCorollary3
+Farhi.Paper.Direct.theorem15 : Farhi.Paper.Theorem15
+Farhi.Paper.Direct.manuscript :
+  (∀ (h : ℝ), 0 ≤ h → Farhi.Sharp Farhi.threshold h) ∧
+    Farhi.Paper.Theorem2 ∧ Farhi.Paper.WeightedCorollary3 ∧ Farhi.Paper.Theorem14 ∧ Farhi.Paper.Theorem15
+def Farhi.AppendixB.reciprocalEstimate : Prop :=
+∃ B, ∀ (x : ℝ), Real.log 286 ≤ x → |Farhi.AppendixB.partialSum x - Real.log x - B| < 1 / (2 * x ^ 2)
+Farhi.AppendixB.after_cut {h T : ℝ} (hr : Farhi.AppendixB.reciprocalEstimate) (hT : 0 < T) (ht : Real.log 286 ≤ T)
+  (hh : 0 < h) :
+  |Farhi.piSum h - ∑' (p : ↑Farhi.primes), Farhi.AppendixB.short T h p - Farhi.AppendixB.mainTerm T h| ≤
+    1 / (2 * T ^ 2 * (T + h)) + 1 / (6 * T ^ 3)
+Farhi.AppendixB.finite_sum :
+  0.847 < ∑' (p : ↑Farhi.primes), Farhi.AppendixB.short (Real.log 300) 0.78 p ∧
+    ∑' (p : ↑Farhi.primes), Farhi.AppendixB.short (Real.log 300) 0.90 p < 0.800
+Farhi.AppendixB.main_bounds :
+  0.164 < Farhi.AppendixB.mainTerm (Real.log 300) 0.78 ∧ Farhi.AppendixB.mainTerm (Real.log 300) 0.90 < 0.163
+Farhi.AppendixB.from_citation (hr : Farhi.AppendixB.reciprocalEstimate) : ∃ t, 0.78 < t ∧ t < 0.90 ∧ Farhi.piSum t = 1
+Farhi.crossing_enclosed : ∃ t, 0.78 < t ∧ t < 0.90 ∧ Farhi.piSum t = 1
+Farhi.threshold_unique {t : ℝ} (ht : 0 ≤ t) : Farhi.piSum t = 1 ↔ t = Farhi.threshold
+Farhi.Paper.Finer.theorem15 : Farhi.Paper.Theorem15
+'Farhi.Jumps.proposition4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Direct.manuscript' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Direct.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Direct.theorem15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.ViaLayers.corollary3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Jumps.Stable.theorem7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Jumps.Stable.corollary8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.crossing_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.AppendixB.from_citation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Jumps.Argument.theorem1_via_layer_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.OddProof.lemma12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.OddProof.theorem2_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.OddProof.corollary3_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.OddProof.theorem15_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Disk.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Final.theorem14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Final.thresholds_and_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.theorem15' depends on axioms: [propext, Classical.choice, Quot.sound]

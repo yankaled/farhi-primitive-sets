@@ -1,0 +1,5 @@
+Farhi.AppendixB.ratio_limit (hr : Farhi.AppendixB.reciprocalEstimate) :
+  Filter.Tendsto (fun p => ∑' (q : ↑Farhi.primes), Farhi.AppendixB.ratio p q) Filter.cofinite (nhds (Real.log 2))
+'Farhi.AppendixB.ratio_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.AppendixB.ratio_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.AppendixB.ratio_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

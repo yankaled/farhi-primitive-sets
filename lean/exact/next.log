@@ -1,0 +1,8 @@
+'Farhi.Paper.Finer.correction_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.main_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.small_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.beta_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.shape_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.series_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Farhi.Paper.Finer.theorem15' depends on axioms: [propext, Classical.choice, Quot.sound]
